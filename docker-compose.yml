@@ -1,0 +1,26 @@
+services:
+  buzztap:
+    build: .
+    image: buzztap:local
+    container_name: buzztap
+    restart: unless-stopped
+    init: true
+    mem_limit: 512m
+    cpus: 0.5
+    # Must own ./data on the host. Set BUZZTAP_UID and BUZZTAP_GID if yours are not 1000.
+    user: "${BUZZTAP_UID:-1000}:${BUZZTAP_GID:-1000}"
+    env_file: .env
+    environment:
+      TZ: Asia/Kolkata
+      DB_PATH: /data/buzztap.db
+      SOURCES_FILE: /app/config/sources.yaml
+    volumes:
+      - ./data:/data
+      # Mounted so you can edit sources.yaml on the host and reload without a rebuild.
+      - ./config:/app/config:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # No ports: Telegram uses polling.
