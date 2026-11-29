@@ -1022,6 +1022,8 @@ low_value_domains:
 - taboola
 - outbrain
 - msn.com/en-in/money
+# Points taken off the credibility score for a low_value_domains match.
+low_value_penalty: 15
 rules:
   discovery_quality_gate: run 7 days in digest-only mode (no drafting); continue to drafting only when >=50% of digest picks are ones you'd actually post
   funding_only: drop if title has (raises|funding|series a|series b|valuation|crore round) AND no (launch|launches|product|feature|users|tool|available) term
@@ -1064,3 +1066,15 @@ source_tiers:
   - github.blog
   - meity.gov.in
   - pib.gov.in
+  # Press-release wires (lower credibility, see rules.press_release).
+  press_wires:
+  - prnewswire.com
+  - businesswire.com
+  - globenewswire.com
+  # Credibility score (0-100) per tier.
+  scores:
+    tier1: 100
+    official: 90
+    tier2: 75
+    unknown: 50
+    press_wire: 30
