@@ -1,8 +1,10 @@
+import httpx
 import pytest
+import respx
 
 from buzztap.cli import commands
 from buzztap.cli.main import main
-from tests.factories import SOURCES_PATH
+from tests.factories import FIXTURES, SOURCES_PATH
 
 
 @pytest.fixture(autouse=True)
@@ -62,7 +64,46 @@ def test_invalid_settings_do_not_echo_the_value(monkeypatch, capsys):
     assert "QUIET_HOURS" in err and "late-night-value" not in err
 
 
-@pytest.mark.parametrize(("command", "phase"), [("collect", 1), ("evaluate", 2), ("digest", 2)])
+@pytest.mark.parametrize(("command", "phase"), [("evaluate", 2), ("digest", 2)])
 def test_later_phase_commands_say_so(command, phase, capsys):
     assert main([command, "--once"]) == 2
     assert f"Phase {phase}" in capsys.readouterr().err
+
+
+def test_collect_then_report(monkeypatch, capsys):
+    monkeypatch.setenv("FETCH_SPACING_SEC", "0")
+    news = (FIXTURES / "google_news.xml").read_bytes()
+    trends = (FIXTURES / "trends.xml").read_bytes()
+    with respx.mock() as router:
+        router.get(url__startswith="https://news.google.com").respond(200, content=news)
+        router.get(url__startswith="https://trends.google.com").mock(
+            return_value=httpx.Response(200, content=trends)
+        )
+        assert main(["collect", "--once"]) == 0
+        assert "27 feed(s) fetched, 0 failed" in capsys.readouterr().out
+        assert main(["collect", "--once"]) == 0
+        assert "Nothing was due" in capsys.readouterr().out
+        assert main(["collect", "--once", "--force"]) == 0
+        assert "0 new, 0 blocked" in capsys.readouterr().out
+    assert main(["feeds-report"]) == 0
+    out = capsys.readouterr().out
+    assert "q01" in out and "trends_in" in out
+
+
+def test_empty_report(capsys):
+    assert main(["feeds-report", "--days", "1"]) == 0
+    assert "No feed has been collected" in capsys.readouterr().out
+
+
+def test_collect_fails_when_every_feed_fails(monkeypatch, capsys):
+    monkeypatch.setenv("FETCH_SPACING_SEC", "0")
+    with respx.mock() as router:
+        router.get(url__startswith="https://").respond(404)
+        assert main(["collect", "--once"]) == 1
+
+
+def test_collect_rejects_a_broken_sources_file(tmp_path, monkeypatch, capsys):
+    bad = tmp_path / "bad.yaml"
+    bad.write_text("- nope", encoding="utf-8")
+    monkeypatch.setenv("SOURCES_FILE", str(bad))
+    assert main(["collect", "--once"]) == 2

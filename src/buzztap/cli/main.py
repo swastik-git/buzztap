@@ -40,6 +40,10 @@ def main(argv: list[str] | None = None) -> int:
 def _dispatch(args: argparse.Namespace, settings: Settings) -> int:
     if args.command == "validate-sources":
         return commands.validate_sources(settings, args.path)
+    if args.command == "collect":
+        return commands.collect(settings, force=args.force)
+    if args.command == "feeds-report":
+        return commands.feeds_report(settings, args.days)
     if args.command == "doctor":
         configure_logging("ERROR", settings.secret_values())
         options = Options(args.skip, args.llm_ping, args.send_test, args.ftp_write)

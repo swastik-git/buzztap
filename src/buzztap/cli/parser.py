@@ -5,7 +5,8 @@ import argparse
 from buzztap.doctor.runner import GROUPS
 
 # Commands the build plan adds later, with their phase.
-LATER_COMMANDS = {"collect": 1, "feeds-report": 1, "evaluate": 2, "digest": 2}
+LATER_COMMANDS = {"evaluate": 2, "digest": 2}
+REPORT_DAYS = 14
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -16,6 +17,11 @@ def build_parser() -> argparse.ArgumentParser:
     _add_doctor(commands.add_parser("doctor", help="check every key and URL"))
     validate = commands.add_parser("validate-sources", help="validate sources.yaml")
     validate.add_argument("path", nargs="?", help="default: SOURCES_FILE")
+    collect = commands.add_parser("collect", help="fetch due feeds now")
+    collect.add_argument("--once", action="store_true", help="one run, then exit (the default)")
+    collect.add_argument("--force", action="store_true", help="ignore refresh intervals")
+    report = commands.add_parser("feeds-report", help="counts per feed")
+    report.add_argument("--days", type=int, default=REPORT_DAYS, help="days to total")
     for name, phase in LATER_COMMANDS.items():
         later = commands.add_parser(name, help=f"arrives in Phase {phase}")
         later.add_argument("--once", action="store_true")

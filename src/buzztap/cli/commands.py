@@ -3,20 +3,26 @@
 import asyncio
 import logging
 import sys
+from datetime import timedelta
 from pathlib import Path
 
 from buzztap.app.context import build_alerts, build_context
 from buzztap.app.runtime import run_app
+from buzztap.cli.report import format_feed_report, format_run
 from buzztap.clients.http import make_client
+from buzztap.collector.results import RunReport
+from buzztap.common.clock import utc_now
 from buzztap.common.logging import configure_logging
 from buzztap.config import Settings
 from buzztap.sources.holder import SourcesHolder
 from buzztap.sources.loader import SourcesError, load_sources, summarise
 from buzztap.storage.database import Database
+from buzztap.storage.feed_stats import SqliteFeedStatsStore
 
 log = logging.getLogger(__name__)
 
 EXIT_OK = 0
+EXIT_FAILED = 1
 EXIT_CONFIG_ERROR = 2
 
 
@@ -54,6 +60,48 @@ def run(settings: Settings) -> int:
     except KeyboardInterrupt:
         log.info("interrupted")
     return EXIT_OK
+
+
+def collect(settings: Settings, *, force: bool = False) -> int:
+    """Run the collector once and print what it did.
+
+    Returns:
+        0, or 1 if every feed tried failed.
+    """
+    configure_logging(settings.LOG_LEVEL, settings.secret_values())
+    database = Database(settings.DB_PATH)
+    database.migrate()
+    sources = SourcesHolder(settings.SOURCES_FILE)
+    try:
+        sources.load()
+    except SourcesError as exc:
+        print(exc, file=sys.stderr)
+        database.close()
+        return EXIT_CONFIG_ERROR
+    report = asyncio.run(_collect_once(settings, database, sources, force))
+    print(format_run(report))
+    return EXIT_OK if report.succeeded else EXIT_FAILED
+
+
+def feeds_report(settings: Settings, days: int) -> int:
+    """Print counts per feed for the last `days` days."""
+    database = Database(settings.DB_PATH)
+    database.migrate()
+    since = (utc_now() - timedelta(days=days - 1)).strftime("%Y-%m-%d")
+    rows = SqliteFeedStatsStore(database).report(since)
+    database.close()
+    print(format_feed_report(rows, days))
+    return EXIT_OK
+
+
+async def _collect_once(
+    settings: Settings, database: Database, sources: SourcesHolder, force: bool
+) -> RunReport:
+    context = build_context(settings, database, sources)
+    try:
+        return await context.collector.run(force=force)
+    finally:
+        await context.close()
 
 
 async def _serve(settings: Settings, database: Database, sources: SourcesHolder) -> None:

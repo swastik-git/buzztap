@@ -1,10 +1,11 @@
 # cli
 
-`python -m buzztap <command>`: `run`, `doctor`, `validate-sources`. `collect`, `feeds-report`
-(Phase 1), `evaluate` and `digest` (Phase 2) say which phase adds them.
+`python -m buzztap <command>`: `run`, `doctor`, `validate-sources`, `collect`,
+`feeds-report`. `evaluate` and `digest` say which phase adds them.
 
 | File | Holds |
 |---|---|
 | `main.py` | Entry point |
 | `parser.py` | Arguments |
-| `commands.py` | `run` and `validate-sources` |
+| `commands.py` | What each command does |
+| `report.py` | Text tables |
