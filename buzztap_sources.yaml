@@ -1,0 +1,1066 @@
+generated: '2026-11-30'
+niche: Practical AI & Automation for Professionals (global-first, India angle)
+categories:
+  C1:
+    name: AI tools & product launches
+    priority: P0
+    why: 'Core of the niche: new tools/features are the most post-worthy, practical news.'
+  C2:
+    name: Everyday productivity AI
+    priority: P0
+    why: 'Directly useful to office professionals: Excel, email, meetings, docs.'
+  C3:
+    name: Workflow & AI automation
+    priority: P0
+    why: Your differentiator (you run n8n); leads to templates and products.
+  C4:
+    name: AI agents & agentic workflows
+    priority: P1
+    why: Fast-growing topic, but a lot of enterprise hype, so filter hard.
+  C5:
+    name: No-code / low-code AI
+    priority: P1
+    why: Practical for non-developers; moderate news volume.
+  C6:
+    name: AI for students & education
+    priority: P1
+    why: Big Indian audience; free courses and certifications perform well.
+  C7:
+    name: AI for creators & digital marketing
+    priority: P1
+    why: Good engagement and sponsor potential; overlaps with C1.
+  C8:
+    name: AI for small business & freelancers
+    priority: P1
+    why: High buying intent (tool affiliates), lower news volume.
+  C9:
+    name: AI coding assistants & dev productivity
+    priority: P0
+    why: India has a huge developer base, and it's your own skill area.
+  C10:
+    name: Open-source & free AI
+    priority: P1
+    why: '''Free'' content gets shared a lot; model releases are frequent.'
+  C11:
+    name: 'India angle: startups, languages, local pricing & availability'
+    priority: P1
+    why: About 20% of posts; this is the local edge global AI pages don't have.
+  C12:
+    name: Practical tutorials & use cases (evergreen)
+    priority: P0
+    why: Builds trust and search traffic; good blog material.
+  C13:
+    name: AI at work & jobs in India
+    priority: P1
+    why: High interest; risk of fear-driven framing, so keep it practical.
+  C14:
+    name: 'India angle: AI in Indian apps & services'
+    priority: P2
+    why: 'Experimental local angle: WhatsApp, UPI apps, Jio.'
+rss_queries:
+- id: q01
+  category: C1
+  priority: P0
+  type: news
+  active: true
+  refresh_minutes: 60
+  edition: global
+  query: ("ChatGPT" OR "Gemini" OR "Claude" OR "Copilot") "new feature" when:1d
+  url: https://news.google.com/rss/search?q=%28%22ChatGPT%22%20OR%20%22Gemini%22%20OR%20%22Claude%22%20OR%20%22Copilot%22%29%20%22new%20feature%22%20when%3A1d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q02
+  category: C1
+  priority: P0
+  type: news
+  active: true
+  refresh_minutes: 60
+  edition: global
+  query: ("launches" OR "rolls out") "AI tool" when:1d
+  url: https://news.google.com/rss/search?q=%28%22launches%22%20OR%20%22rolls%20out%22%29%20%22AI%20tool%22%20when%3A1d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q03
+  category: C1
+  priority: P1
+  type: news
+  active: true
+  refresh_minutes: 60
+  edition: global
+  query: (OpenAI OR Anthropic OR "Google AI" OR "Microsoft AI" OR xAI) launch when:1d
+  url: https://news.google.com/rss/search?q=%28OpenAI%20OR%20Anthropic%20OR%20%22Google%20AI%22%20OR%20%22Microsoft%20AI%22%20OR%20xAI%29%20launch%20when%3A1d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q04
+  category: C2
+  priority: P0
+  type: news
+  active: true
+  refresh_minutes: 60
+  edition: global
+  query: AI (Excel OR "Google Sheets" OR "Google Docs" OR PowerPoint OR Outlook OR Gmail OR "meeting notes") when:2d
+  url: https://news.google.com/rss/search?q=AI%20%28Excel%20OR%20%22Google%20Sheets%22%20OR%20%22Google%20Docs%22%20OR%20PowerPoint%20OR%20Outlook%20OR%20Gmail%20OR%20%22meeting%20notes%22%29%20when%3A2d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q05
+  category: C2
+  priority: P1
+  type: news
+  active: true
+  refresh_minutes: 60
+  edition: global
+  query: ("Microsoft 365 Copilot" OR "Gemini in Workspace" OR "Notion AI" OR NotebookLM) when:3d
+  url: https://news.google.com/rss/search?q=%28%22Microsoft%20365%20Copilot%22%20OR%20%22Gemini%20in%20Workspace%22%20OR%20%22Notion%20AI%22%20OR%20NotebookLM%29%20when%3A3d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q06
+  category: C3
+  priority: P0
+  type: news
+  active: true
+  refresh_minutes: 60
+  edition: global
+  query: ("workflow automation" OR "AI automation") (tool OR launch OR "how to") when:2d
+  url: https://news.google.com/rss/search?q=%28%22workflow%20automation%22%20OR%20%22AI%20automation%22%29%20%28tool%20OR%20launch%20OR%20%22how%20to%22%29%20when%3A2d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q07
+  category: C3
+  priority: P0
+  type: evergreen
+  active: true
+  refresh_minutes: 720
+  edition: global
+  query: (n8n OR Zapier OR "Make.com" OR "Power Automate") AI when:7d
+  url: https://news.google.com/rss/search?q=%28n8n%20OR%20Zapier%20OR%20%22Make.com%22%20OR%20%22Power%20Automate%22%29%20AI%20when%3A7d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q08
+  category: C4
+  priority: P1
+  type: news
+  active: true
+  refresh_minutes: 60
+  edition: global
+  query: ("AI agent" OR "agentic AI") launch when:1d
+  url: https://news.google.com/rss/search?q=%28%22AI%20agent%22%20OR%20%22agentic%20AI%22%29%20launch%20when%3A1d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q09
+  category: C4
+  priority: P1
+  type: news
+  active: true
+  refresh_minutes: 60
+  edition: global
+  query: ("MCP" OR "Model Context Protocol") (AI OR integration) when:3d
+  url: https://news.google.com/rss/search?q=%28%22MCP%22%20OR%20%22Model%20Context%20Protocol%22%29%20%28AI%20OR%20integration%29%20when%3A3d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q10
+  category: C5
+  priority: P1
+  type: evergreen
+  active: true
+  refresh_minutes: 720
+  edition: global
+  query: ("no-code" OR "low-code") AI app builder when:7d
+  url: https://news.google.com/rss/search?q=%28%22no-code%22%20OR%20%22low-code%22%29%20AI%20app%20builder%20when%3A7d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q11
+  category: C5
+  priority: P2
+  type: evergreen
+  active: false
+  refresh_minutes: 720
+  edition: global
+  query: (Lovable OR "Bolt.new" OR Replit) app AI when:7d
+  url: https://news.google.com/rss/search?q=%28Lovable%20OR%20%22Bolt.new%22%20OR%20Replit%29%20app%20AI%20when%3A7d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q12
+  category: C6
+  priority: P1
+  type: news
+  active: true
+  refresh_minutes: 60
+  edition: global
+  query: '"AI tools" students when:3d'
+  url: https://news.google.com/rss/search?q=%22AI%20tools%22%20students%20when%3A3d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q13
+  category: C6
+  priority: P1
+  type: evergreen
+  active: true
+  refresh_minutes: 720
+  edition: global
+  query: ("free AI course" OR "AI certification") when:7d
+  url: https://news.google.com/rss/search?q=%28%22free%20AI%20course%22%20OR%20%22AI%20certification%22%29%20when%3A7d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q14
+  category: C7
+  priority: P1
+  type: news
+  active: true
+  refresh_minutes: 60
+  edition: global
+  query: AI (Instagram OR YouTube OR reels) creators tool when:3d
+  url: https://news.google.com/rss/search?q=AI%20%28Instagram%20OR%20YouTube%20OR%20reels%29%20creators%20tool%20when%3A3d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q15
+  category: C7
+  priority: P2
+  type: evergreen
+  active: false
+  refresh_minutes: 720
+  edition: global
+  query: ("AI marketing" OR "AI content creation") tools when:7d
+  url: https://news.google.com/rss/search?q=%28%22AI%20marketing%22%20OR%20%22AI%20content%20creation%22%29%20tools%20when%3A7d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q16
+  category: C8
+  priority: P1
+  type: news
+  active: true
+  refresh_minutes: 60
+  edition: global
+  query: AI tools ("small business" OR freelancers) when:3d
+  url: https://news.google.com/rss/search?q=AI%20tools%20%28%22small%20business%22%20OR%20freelancers%29%20when%3A3d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q17
+  category: C9
+  priority: P0
+  type: news
+  active: true
+  refresh_minutes: 60
+  edition: global
+  query: ("GitHub Copilot" OR Cursor OR "Claude Code" OR "Gemini CLI" OR Codex OR Windsurf) when:2d
+  url: https://news.google.com/rss/search?q=%28%22GitHub%20Copilot%22%20OR%20Cursor%20OR%20%22Claude%20Code%22%20OR%20%22Gemini%20CLI%22%20OR%20Codex%20OR%20Windsurf%29%20when%3A2d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q18
+  category: C9
+  priority: P1
+  type: news
+  active: true
+  refresh_minutes: 60
+  edition: global
+  query: '"AI coding" developers productivity when:3d'
+  url: https://news.google.com/rss/search?q=%22AI%20coding%22%20developers%20productivity%20when%3A3d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q19
+  category: C10
+  priority: P1
+  type: news
+  active: true
+  refresh_minutes: 60
+  edition: global
+  query: ("open-source" OR "open-weight") AI model release when:2d
+  url: https://news.google.com/rss/search?q=%28%22open-source%22%20OR%20%22open-weight%22%29%20AI%20model%20release%20when%3A2d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q20
+  category: C10
+  priority: P1
+  type: news
+  active: true
+  refresh_minutes: 60
+  edition: global
+  query: (Llama OR Qwen OR DeepSeek OR Mistral OR Gemma) "new model" when:2d
+  url: https://news.google.com/rss/search?q=%28Llama%20OR%20Qwen%20OR%20DeepSeek%20OR%20Mistral%20OR%20Gemma%29%20%22new%20model%22%20when%3A2d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q21
+  category: C10
+  priority: P1
+  type: evergreen
+  active: true
+  refresh_minutes: 720
+  edition: global
+  query: ("free alternative" OR "open-source alternative") "AI tool" when:7d
+  url: https://news.google.com/rss/search?q=%28%22free%20alternative%22%20OR%20%22open-source%20alternative%22%29%20%22AI%20tool%22%20when%3A7d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q22
+  category: C12
+  priority: P0
+  type: evergreen
+  active: true
+  refresh_minutes: 720
+  edition: global
+  query: '"how to use" (ChatGPT OR Gemini OR Copilot OR Claude) when:7d'
+  url: https://news.google.com/rss/search?q=%22how%20to%20use%22%20%28ChatGPT%20OR%20Gemini%20OR%20Copilot%20OR%20Claude%29%20when%3A7d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q23
+  category: C12
+  priority: P2
+  type: evergreen
+  active: false
+  refresh_minutes: 720
+  edition: global
+  query: AI "use case" (office OR workplace OR productivity) when:7d
+  url: https://news.google.com/rss/search?q=AI%20%22use%20case%22%20%28office%20OR%20workplace%20OR%20productivity%29%20when%3A7d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q24
+  category: C13
+  priority: P1
+  type: news
+  active: true
+  refresh_minutes: 60
+  edition: global
+  query: AI (jobs OR skills OR upskilling) workplace when:2d
+  url: https://news.google.com/rss/search?q=AI%20%28jobs%20OR%20skills%20OR%20upskilling%29%20workplace%20when%3A2d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q25
+  category: C1
+  priority: P2
+  type: news
+  active: false
+  refresh_minutes: 60
+  edition: global
+  query: ("Meta AI" OR Grok OR Perplexity) ("new feature" OR launch OR update) when:1d
+  url: https://news.google.com/rss/search?q=%28%22Meta%20AI%22%20OR%20Grok%20OR%20Perplexity%29%20%28%22new%20feature%22%20OR%20launch%20OR%20update%29%20when%3A1d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q26
+  category: C10
+  priority: P2
+  type: evergreen
+  active: false
+  refresh_minutes: 720
+  edition: global
+  query: '"best free" ("AI tool" OR "AI tools" OR "AI alternative") when:7d'
+  url: https://news.google.com/rss/search?q=%22best%20free%22%20%28%22AI%20tool%22%20OR%20%22AI%20tools%22%20OR%20%22AI%20alternative%22%29%20when%3A7d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-US&gl=US&ceid=US:en
+- id: q27
+  category: C11
+  priority: P1
+  type: news
+  active: true
+  refresh_minutes: 60
+  edition: india
+  query: (Sarvam OR Krutrim OR BharatGen OR "IndiaAI Mission") when:2d
+  url: https://news.google.com/rss/search?q=%28Sarvam%20OR%20Krutrim%20OR%20BharatGen%20OR%20%22IndiaAI%20Mission%22%29%20when%3A2d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-IN&gl=IN&ceid=IN:en
+- id: q28
+  category: C11
+  priority: P1
+  type: news
+  active: true
+  refresh_minutes: 60
+  edition: india
+  query: '"Indian AI startup" (launches OR unveils) when:3d'
+  url: https://news.google.com/rss/search?q=%22Indian%20AI%20startup%22%20%28launches%20OR%20unveils%29%20when%3A3d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-IN&gl=IN&ceid=IN:en
+- id: q29
+  category: C11
+  priority: P1
+  type: news
+  active: true
+  refresh_minutes: 60
+  edition: india
+  query: AI ("Hindi" OR "Indian languages" OR Bhashini) (launch OR support OR "now available") when:3d
+  url: https://news.google.com/rss/search?q=AI%20%28%22Hindi%22%20OR%20%22Indian%20languages%22%20OR%20Bhashini%29%20%28launch%20OR%20support%20OR%20%22now%20available%22%29%20when%3A3d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-IN&gl=IN&ceid=IN:en
+- id: q30
+  category: C14
+  priority: P2
+  type: news
+  active: false
+  refresh_minutes: 60
+  edition: india
+  query: (WhatsApp OR PhonePe OR Paytm OR "Google Pay" OR Jio) "AI feature" when:3d
+  url: https://news.google.com/rss/search?q=%28WhatsApp%20OR%20PhonePe%20OR%20Paytm%20OR%20%22Google%20Pay%22%20OR%20Jio%29%20%22AI%20feature%22%20when%3A3d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-IN&gl=IN&ceid=IN:en
+- id: q31
+  category: C11
+  priority: P0
+  type: news
+  active: true
+  refresh_minutes: 60
+  edition: india
+  query: (ChatGPT OR Gemini OR Claude OR Copilot OR Perplexity) ("available in India" OR "price in India" OR "launched in India" OR "free in India") when:3d
+  url: https://news.google.com/rss/search?q=%28ChatGPT%20OR%20Gemini%20OR%20Claude%20OR%20Copilot%20OR%20Perplexity%29%20%28%22available%20in%20India%22%20OR%20%22price%20in%20India%22%20OR%20%22launched%20in%20India%22%20OR%20%22free%20in%20India%22%29%20when%3A3d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-IN&gl=IN&ceid=IN:en
+- id: q32
+  category: C6
+  priority: P2
+  type: evergreen
+  active: false
+  refresh_minutes: 720
+  edition: india
+  query: '"AI tools" students India when:7d'
+  url: https://news.google.com/rss/search?q=%22AI%20tools%22%20students%20India%20when%3A7d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-IN&gl=IN&ceid=IN:en
+- id: q33
+  category: C13
+  priority: P2
+  type: news
+  active: false
+  refresh_minutes: 60
+  edition: india
+  query: AI jobs India (hiring OR skills) when:3d
+  url: https://news.google.com/rss/search?q=AI%20jobs%20India%20%28hiring%20OR%20skills%29%20when%3A3d%20-crypto%20-bitcoin%20-sensex%20-nifty%20-%22share%20price%22%20-cricket%20-astrology%20-betting&hl=en-IN&gl=IN&ceid=IN:en
+keywords:
+- category: C1
+  keyword: chatgpt
+  priority: P0
+  intent: product
+- category: C1
+  keyword: gemini
+  priority: P0
+  intent: product
+- category: C1
+  keyword: claude
+  priority: P0
+  intent: product
+- category: C1
+  keyword: copilot
+  priority: P0
+  intent: product
+- category: C1
+  keyword: perplexity
+  priority: P0
+  intent: product
+- category: C1
+  keyword: meta ai
+  priority: P0
+  intent: product
+- category: C1
+  keyword: notebooklm
+  priority: P0
+  intent: product
+- category: C1
+  keyword: new feature
+  priority: P0
+  intent: news
+- category: C1
+  keyword: rolls out
+  priority: P0
+  intent: news
+- category: C1
+  keyword: launches
+  priority: P0
+  intent: news
+- category: C1
+  keyword: now available in india
+  priority: P0
+  intent: news
+- category: C1
+  keyword: free for users
+  priority: P0
+  intent: news
+- category: C2
+  keyword: ai in excel
+  priority: P0
+  intent: how-to
+- category: C2
+  keyword: ai email writing
+  priority: P0
+  intent: how-to
+- category: C2
+  keyword: ai meeting notes
+  priority: P0
+  intent: how-to
+- category: C2
+  keyword: ai presentation
+  priority: P0
+  intent: how-to
+- category: C2
+  keyword: summarise pdf
+  priority: P0
+  intent: how-to
+- category: C2
+  keyword: save time at work
+  priority: P1
+  intent: problem
+- category: C2
+  keyword: write emails faster
+  priority: P1
+  intent: problem
+- category: C2
+  keyword: make ppt with ai
+  priority: P1
+  intent: problem
+- category: C3
+  keyword: n8n
+  priority: P0
+  intent: product
+- category: C3
+  keyword: zapier
+  priority: P0
+  intent: product
+- category: C3
+  keyword: make.com
+  priority: P0
+  intent: product
+- category: C3
+  keyword: power automate
+  priority: P0
+  intent: product
+- category: C3
+  keyword: workflow automation
+  priority: P0
+  intent: product
+- category: C3
+  keyword: ai automation
+  priority: P0
+  intent: product
+- category: C3
+  keyword: automate repetitive tasks
+  priority: P1
+  intent: problem
+- category: C3
+  keyword: automate reports
+  priority: P1
+  intent: problem
+- category: C3
+  keyword: whatsapp automation
+  priority: P1
+  intent: problem
+- category: C4
+  keyword: ai agent
+  priority: P1
+  intent: news
+- category: C4
+  keyword: agentic ai
+  priority: P1
+  intent: news
+- category: C4
+  keyword: computer use
+  priority: P1
+  intent: news
+- category: C4
+  keyword: browser agent
+  priority: P1
+  intent: news
+- category: C4
+  keyword: mcp
+  priority: P1
+  intent: news
+- category: C5
+  keyword: no-code
+  priority: P1
+  intent: product
+- category: C5
+  keyword: low-code
+  priority: P1
+  intent: product
+- category: C5
+  keyword: lovable
+  priority: P1
+  intent: product
+- category: C5
+  keyword: bolt.new
+  priority: P1
+  intent: product
+- category: C5
+  keyword: replit
+  priority: P1
+  intent: product
+- category: C5
+  keyword: app builder
+  priority: P1
+  intent: product
+- category: C6
+  keyword: free ai course
+  priority: P1
+  intent: india
+- category: C6
+  keyword: ai certification
+  priority: P1
+  intent: india
+- category: C6
+  keyword: ai for students
+  priority: P1
+  intent: india
+- category: C6
+  keyword: resume ai
+  priority: P1
+  intent: india
+- category: C7
+  keyword: canva ai
+  priority: P1
+  intent: product
+- category: C7
+  keyword: ai video
+  priority: P1
+  intent: product
+- category: C7
+  keyword: ai thumbnail
+  priority: P1
+  intent: product
+- category: C7
+  keyword: ai voiceover
+  priority: P1
+  intent: product
+- category: C7
+  keyword: reels ai
+  priority: P1
+  intent: product
+- category: C7
+  keyword: ai captions
+  priority: P1
+  intent: product
+- category: C8
+  keyword: ai for small business
+  priority: P1
+  intent: problem
+- category: C8
+  keyword: invoice automation
+  priority: P1
+  intent: problem
+- category: C8
+  keyword: ai chatbot for business
+  priority: P1
+  intent: problem
+- category: C8
+  keyword: freelancer ai tools
+  priority: P2
+  intent: india
+- category: C8
+  keyword: upwork ai
+  priority: P2
+  intent: india
+- category: C8
+  keyword: fiverr ai
+  priority: P2
+  intent: india
+- category: C9
+  keyword: github copilot
+  priority: P0
+  intent: product
+- category: C9
+  keyword: cursor
+  priority: P0
+  intent: product
+- category: C9
+  keyword: claude code
+  priority: P0
+  intent: product
+- category: C9
+  keyword: gemini cli
+  priority: P0
+  intent: product
+- category: C9
+  keyword: codex
+  priority: P0
+  intent: product
+- category: C9
+  keyword: ai coding
+  priority: P0
+  intent: product
+- category: C9
+  keyword: code review ai
+  priority: P1
+  intent: problem
+- category: C9
+  keyword: write tests with ai
+  priority: P1
+  intent: problem
+- category: C9
+  keyword: debug with ai
+  priority: P1
+  intent: problem
+- category: C10
+  keyword: open-source model
+  priority: P1
+  intent: product
+- category: C10
+  keyword: open-weight
+  priority: P1
+  intent: product
+- category: C10
+  keyword: llama
+  priority: P1
+  intent: product
+- category: C10
+  keyword: qwen
+  priority: P1
+  intent: product
+- category: C10
+  keyword: deepseek
+  priority: P1
+  intent: product
+- category: C10
+  keyword: mistral
+  priority: P1
+  intent: product
+- category: C10
+  keyword: gemma
+  priority: P1
+  intent: product
+- category: C10
+  keyword: ollama
+  priority: P1
+  intent: product
+- category: C10
+  keyword: hugging face
+  priority: P1
+  intent: product
+- category: C10
+  keyword: free ai tool
+  priority: P2
+  intent: problem
+- category: C10
+  keyword: run ai locally
+  priority: P2
+  intent: problem
+- category: C12
+  keyword: how to use
+  priority: P0
+  intent: how-to
+- category: C12
+  keyword: step by step
+  priority: P0
+  intent: how-to
+- category: C12
+  keyword: tutorial
+  priority: P0
+  intent: how-to
+- category: C12
+  keyword: prompt
+  priority: P0
+  intent: how-to
+- category: C12
+  keyword: use case
+  priority: P0
+  intent: how-to
+- category: C12
+  keyword: tips
+  priority: P0
+  intent: how-to
+- category: C13
+  keyword: ai skills
+  priority: P1
+  intent: india
+- category: C13
+  keyword: upskilling
+  priority: P1
+  intent: india
+- category: C13
+  keyword: ai layoffs
+  priority: P1
+  intent: india
+- category: C13
+  keyword: ai hiring
+  priority: P1
+  intent: india
+- category: C1
+  keyword: grok
+  priority: P1
+  intent: product
+- category: C1
+  keyword: meta llama
+  priority: P1
+  intent: product
+- category: C1
+  keyword: microsoft copilot
+  priority: P1
+  intent: product
+- category: C4
+  keyword: model context protocol
+  priority: P1
+  intent: product
+- category: C4
+  keyword: mcp server
+  priority: P1
+  intent: product
+- category: C4
+  keyword: ai integration
+  priority: P1
+  intent: product
+- category: C3
+  keyword: self-hosted automation
+  priority: P1
+  intent: problem
+- category: C3
+  keyword: n8n vs make vs zapier
+  priority: P1
+  intent: problem
+- category: C3
+  keyword: ai with google workspace
+  priority: P1
+  intent: problem
+- category: C3
+  keyword: free api access
+  priority: P1
+  intent: problem
+- category: C9
+  keyword: windsurf
+  priority: P1
+  intent: product
+- category: C9
+  keyword: codeium
+  priority: P1
+  intent: product
+- category: C9
+  keyword: aider
+  priority: P1
+  intent: product
+- category: C9
+  keyword: continue.dev
+  priority: P1
+  intent: product
+- category: C9
+  keyword: ai pair programming
+  priority: P1
+  intent: product
+- category: C2
+  keyword: outlook
+  priority: P1
+  intent: product
+- category: C2
+  keyword: google sheets
+  priority: P1
+  intent: product
+- category: C2
+  keyword: google docs
+  priority: P1
+  intent: product
+- category: C2
+  keyword: notion
+  priority: P1
+  intent: product
+- category: C2
+  keyword: transcription
+  priority: P1
+  intent: product
+- category: C2
+  keyword: data analysis
+  priority: P1
+  intent: product
+- category: C3
+  keyword: langchain
+  priority: P1
+  intent: product
+- category: C3
+  keyword: langgraph
+  priority: P1
+  intent: product
+- category: C3
+  keyword: browser automation
+  priority: P1
+  intent: product
+- category: C3
+  keyword: integration
+  priority: P1
+  intent: product
+- category: C3
+  keyword: plugin
+  priority: P1
+  intent: product
+- category: C8
+  keyword: customer support ai
+  priority: P1
+  intent: problem
+- category: C8
+  keyword: research assistant
+  priority: P1
+  intent: problem
+- category: C9
+  keyword: code generation
+  priority: P1
+  intent: product
+- category: C9
+  keyword: pair programming
+  priority: P1
+  intent: product
+- category: C12
+  keyword: best free
+  priority: P1
+  intent: how-to
+- category: C12
+  keyword: comparison
+  priority: P1
+  intent: how-to
+- category: C12
+  keyword: guide
+  priority: P1
+  intent: how-to
+weak_keywords:
+- google
+- microsoft
+- meta
+- apple
+- amazon
+- openai
+- anthropic
+- tech
+- ai
+- startup
+- update
+- app
+- model
+- platform
+- announcement
+- version
+block_keywords:
+  stock_market:
+  - intraday trading
+  - stock tips
+  - investment advice
+  - guaranteed returns
+  - share price
+  - stock price
+  - target price
+  - shares surge
+  - shares fall
+  - nifty
+  - sensex
+  - market cap
+  - buy rating
+  - multibagger
+  crypto:
+  - crypto
+  - bitcoin
+  - ethereum
+  - memecoin
+  - token sale
+  - airdrop
+  - 100x
+  hype_and_money:
+  - get rich
+  - passive income
+  - make money with ai
+  - earn lakhs
+  - 10x your
+  - will replace all
+  celebrity:
+  - actress
+  - actor
+  - bollywood
+  - viral video
+  - trolled
+  - wardrobe
+  harm:
+  - deepfake of
+  - deepfake porn
+  - deepfake nude
+  - revenge porn
+  - nsfw
+  - morphed
+  - obscene
+  - suicide
+  - dies
+  - killed
+  - murder
+  - obituary
+  promo:
+  - coupon
+  - discount code
+  - sponsored
+  - best deals today
+  gambling_politics_sports:
+  - betting tips
+  - casino
+  - gambling
+  - election campaign
+  - political rally
+  - cricket score
+  - match result
+flag_keywords:
+- reportedly
+- leak
+- rumour
+- rumor
+- could soon
+- may launch
+- sources say
+india_angle:
+  _note: 'tag only, not a score boost: sets india_angle=true so the drafter can add one local line (price in ₹, available in India, Hindi support)'
+  keywords:
+  - india
+  - indian
+  - ₹
+  - rupee
+  - rupee pricing
+  - india pricing
+  - available in india
+  - hindi
+  - hindi support
+  - hindi ai
+  - tamil ai
+  - indian languages
+  - indic language
+  - bhashini
+  - sarvam
+  - krutrim
+  - bharatgen
+  - indiaai mission
+  - indian ai startup
+  - made in india ai
+  - upi
+  - upi ai
+  - whatsapp ai
+  - phonepe ai
+  - paytm ai
+  - jio ai
+  - digilocker
+  - ai jobs india
+  - gst ai
+  - ai for msme
+  - placement
+  - inr
+  - hinglish
+  - indic
+  - price in india
+  - launched in india
+  - free in india
+  - google pay india
+mix:
+  global_share: 0.8
+  india_share: 0.2
+  digest_rule: at most 2 India-edition or India-only items per 10 digest picks; global items with an india_angle tag don't count toward this cap
+score_weights:
+  practical_usefulness: 35
+  trending_momentum: 15
+  novelty: 15
+  content_potential: 10
+  source_credibility: 10
+  monetisation_relevance: 10
+  india_relevance: 5
+global_query_exclusions: -crypto -bitcoin -sensex -nifty -"share price" -cricket -astrology -betting
+intent_boosts:
+  _note: added to the niche score (capped at 100); only when a P0/P1 keyword also matches
+  free: 20
+  open-source: 20
+  alternative: 20
+  now available: 20
+  launches: 18
+  rolls out: 15
+  new feature: 15
+  how to: 18
+  tutorial: 15
+  vs: 10
+  pricing: 12
+  workflow: 15
+  n8n: 20
+  no-code: 12
+  agent: 10
+direct_feeds:
+  _note: 'non-Google sources that often report launches earlier. URLs NOT verified: test each and set enabled:true only if it returns a valid feed'
+  feeds:
+  - name: OpenAI News
+    url: https://openai.com/news/rss.xml
+    enabled: false
+  - name: Google AI blog
+    url: https://blog.google/technology/ai/rss/
+    enabled: false
+  - name: GitHub Blog (Copilot)
+    url: https://github.blog/feed/
+    enabled: false
+  - name: n8n Blog
+    url: https://blog.n8n.io/rss/
+    enabled: false
+  - name: Hacker News - AI tools (filtered)
+    url: https://hnrss.org/newest?q=%22AI+tool%22+OR+LLM&points=50
+    enabled: false
+  - name: Hugging Face Blog
+    url: https://huggingface.co/blog/feed.xml
+    enabled: false
+  no_feed_check_manually:
+  - Anthropic news
+  - Cursor changelog
+  - Zapier blog
+  - Product Hunt AI
+low_value_domains:
+- taboola
+- outbrain
+- msn.com/en-in/money
+rules:
+  discovery_quality_gate: run 7 days in digest-only mode (no drafting); continue to drafting only when >=50% of digest picks are ones you'd actually post
+  funding_only: drop if title has (raises|funding|series a|series b|valuation|crore round) AND no (launch|launches|product|feature|users|tool|available) term
+  academic_only: drop if title has (study|paper|researchers|arxiv) AND no (tool|app|launch|available|free|how to) term
+  press_release: lower credibility for prnewswire / businesswire / globenewswire; fuzzy-dedupe (>=85) across all feeds
+  weak_only: items matching only weak_keywords get niche score 0
+  trends_filter: 'Google Trends: use geo=US and geo=IN; keep an item only if its title or related news matches a P0/P1 keyword AND no block keyword; weak keywords alone never qualify; dedupe the same term
+    across US and IN before scoring; tag IN matches with india_angle (no bonus)'
+  unverified: flag_keywords add risk flag 'unverified' (shown with a warning in the digest, never auto-posted)
+source_tiers:
+  tier1:
+  - reuters.com
+  - thehindu.com
+  - indianexpress.com
+  - livemint.com
+  - economictimes.indiatimes.com
+  - hindustantimes.com
+  - business-standard.com
+  - moneycontrol.com
+  - techcrunch.com
+  - theverge.com
+  - wired.com
+  - arstechnica.com
+  tier2:
+  - gadgets360.com
+  - inc42.com
+  - yourstory.com
+  - medianama.com
+  - analyticsindiamag.com
+  - entrackr.com
+  - techradar.com
+  - zdnet.com
+  - engadget.com
+  - venturebeat.com
+  official:
+  - openai.com
+  - blog.google
+  - anthropic.com
+  - microsoft.com
+  - github.blog
+  - meity.gov.in
+  - pib.gov.in
