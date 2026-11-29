@@ -7,7 +7,8 @@ from buzztap.storage.alert_log import SqliteAlertLog
 from buzztap.storage.database import Database
 from buzztap.storage.migrator import MIGRATIONS_DIR, MigrationError
 
-TABLES = {"news", "drafts", "posts", "llm_usage", "kv", "alert_log", "feed_stats"}
+TABLES = {"news", "drafts", "posts", "llm_usage", "kv", "alert_log", "feed_stats", "feed_state"}
+MIGRATIONS = ["001_init.sql", "002_feed_state.sql"]
 HOUR = timedelta(hours=1)
 
 
@@ -20,7 +21,7 @@ def migrations(tmp_path):
 
 def test_migrate_creates_tables_once(tmp_path):
     db = Database(tmp_path / "x.db")
-    assert db.migrate() == ["001_init.sql"]
+    assert db.migrate() == MIGRATIONS
     assert db.migrate() == []
     names = {r["name"] for r in db.conn.execute("SELECT name FROM sqlite_master")}
     assert names >= TABLES
@@ -66,9 +67,9 @@ def test_line_endings_do_not_count_as_an_edit(tmp_path, migrations):
 
 
 def test_failed_migration_rolls_back_completely(tmp_path, migrations):
-    (migrations / "002_bad.sql").write_text("CREATE TABLE half(x);\nNOT SQL;", encoding="utf-8")
+    (migrations / "003_bad.sql").write_text("CREATE TABLE half(x);\nNOT SQL;", encoding="utf-8")
     db = Database(tmp_path / "x.db", migrations)
-    with pytest.raises(MigrationError, match="002_bad"):
+    with pytest.raises(MigrationError, match="003_bad"):
         db.migrate()
     names = {r["name"] for r in db.conn.execute("SELECT name FROM sqlite_master")}
     assert "half" not in names and "news" in names

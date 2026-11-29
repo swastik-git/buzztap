@@ -8,4 +8,6 @@ SQLite (WAL mode). Other layers depend on small interfaces, not on these classes
 | `migrator.py` | Applies `migrations/NNN_*.sql` once, atomically |
 | `alert_log.py` | Alert rate-limit records |
 | `llm_usage.py` | Per-day LLM request and token counts |
+| `news.py` | News items and expiry |
+| `feed_state.py`, `feed_stats.py` | Per-feed fetch state and daily counts |
 | `migrations/` | Never edit an applied file; add the next number |
