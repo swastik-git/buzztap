@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "APScheduler>=3.11,<4",
+    "feedparser>=6.0.11,<7",
     "httpx>=0.27,<1",
     # openai 3.x moved to httpx2, which respx cannot mock and adds a second HTTP stack.
     "openai>=2,<3",
@@ -13,6 +14,7 @@ dependencies = [
     "pydantic-settings>=2.16,<3",
     "PyYAML>=6,<7",
     # IANA time zones for Windows and slim images (Asia/Kolkata).
+    "rapidfuzz>=3.9,<4",
     "tzdata",
 ]
 
@@ -68,7 +70,7 @@ mypy_path = "src"
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["apscheduler.*"]
+module = ["apscheduler.*", "feedparser"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
