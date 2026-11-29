@@ -6,6 +6,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-30
+
+Phase 1: collector, scoring and dedupe.
+
+### Added
+
+- Collector for the Google News searches, Google Trends (US and IN) and enabled direct feeds,
+  with request spacing, conditional requests, backoff and per-feed statistics.
+- Rule filters from `sources.yaml`: block, funding-only, academic-only, flags, niche keywords,
+  intent boosts, India tag and source tiers.
+- Rule scores: niche, momentum, novelty, credibility and monetisation.
+- Exact and fuzzy duplicate handling, and expiry of old items.
+- Commands `collect --once` and `feeds-report`; hourly collect and expire jobs.
+- Kuma pushes for the Collector and "Feed has data" monitors.
+- Migration `002_feed_state.sql`; `collection` and `scoring_rules` sections in `sources.yaml`.
+
+### Changed
+
+- Duplicate key is title plus publisher; `how-to` keywords need AI context.
+
 ## [0.1.0] - 2026-11-30
 
 Phase 0: skeleton and operations.

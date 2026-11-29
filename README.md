@@ -3,7 +3,8 @@
 The most useful AI tools and automation news, ranked by AI, approved on Telegram, posted to
 Instagram and X. Nothing is published without an Approve tap.
 
-**Status:** Phase 0 (skeleton and operations) is built. Collection starts in Phase 1.
+**Status:** Phase 1 is built: news is collected, filtered, scored and stored. The AI
+evaluation and Telegram digest arrive in Phase 2.
 
 ## Architecture
 
@@ -17,8 +18,8 @@ Instagram and X. Nothing is published without an Approve tap.
                                         v                            v
                           llm: Groq -> OpenRouter free       Hostinger, Instagram
 
- Built now: app (schedule), storage (SQLite), ops (Kuma heartbeat, Telegram alerts),
-            llm, doctor, sources loader, settings, logging
+ Built now: collector and scoring, app (schedule), storage (SQLite), ops (Kuma,
+            Telegram alerts), llm, doctor, sources loader, settings, logging
 ```
 
 One Python process in one container (512 MB, half a CPU).
@@ -30,6 +31,7 @@ One Python process in one container (512 MB, half a CPU).
 | Change feeds, keywords, rules or weights | [config/sources.yaml](config/sources.yaml) |
 | Set keys, tokens and limits | [.env.example](.env.example) |
 | Understand the code layout | [src/buzztap/README.md](src/buzztap/README.md) |
+| See how items are filtered and scored | [src/buzztap/scoring/README.md](src/buzztap/scoring/README.md) |
 | See layers and decisions | [docs/architecture.md](docs/architecture.md) |
 | Read the specification | [docs/BuzzTap-Build-Plan.pdf](docs/BuzzTap-Build-Plan.pdf) |
 | Follow the code rules | [docs/CODE_STANDARDS.md](docs/CODE_STANDARDS.md) |
@@ -50,7 +52,19 @@ cp .env.example .env        # fill it in; never commit it
 ```bash
 uv run python -m buzztap validate-sources
 uv run python -m buzztap doctor --skip ig,ftp
-uv run python -m buzztap run          # Ctrl+C to stop
+uv run python -m buzztap collect --once      # fetch due feeds (about 3 minutes)
+uv run python -m buzztap feeds-report        # counts per feed, last 14 days
+uv run python -m buzztap run                 # all jobs; Ctrl+C to stop
+```
+
+`collect --force` ignores refresh intervals. `FETCH_SPACING_SEC` sets the pause between
+requests (5-10 seconds is polite). While `run` is active it collects hourly at `:05` and
+expires old items at `:40`.
+
+View stored news:
+
+```bash
+uv run python -m sqlite3 data/buzztap.db "SELECT status, rule_score, query_id, title FROM news ORDER BY rule_score DESC LIMIT 20"
 ```
 
 `doctor` options: `--skip` takes `config,sources,db,groq,openrouter,telegram,ig,ftp,kuma`;
