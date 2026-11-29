@@ -1,0 +1,89 @@
+import asyncio
+import logging
+
+import respx
+
+from buzztap.app.context import build_context
+from buzztap.app.runtime import reload_sources, run_app
+from buzztap.app.scheduler import build_scheduler, guard_job
+from buzztap.sources.holder import SourcesHolder
+from tests.factories import KUMA, OPS_TOKEN, SOURCES_PATH
+
+SEND = f"https://api.telegram.org/bot{OPS_TOKEN}/sendMessage"
+PUSH = f"{KUMA}/api/push/alive123"
+
+
+def loaded_sources(path=SOURCES_PATH) -> SourcesHolder:
+    holder = SourcesHolder(path)
+    holder.load()
+    return holder
+
+
+def with_context(settings, database, action, sources=None):
+    async def go():
+        context = build_context(settings, database, sources or loaded_sources())
+        try:
+            return await action(context)
+        finally:
+            await context.close()
+
+    return asyncio.run(go())
+
+
+def test_alive_job_is_scheduled_every_five_minutes(settings, database):
+    async def jobs(context):
+        scheduled = build_scheduler(context).get_jobs()
+        return [(j.id, j.trigger.interval.total_seconds()) for j in scheduled]
+
+    assert with_context(settings, database, jobs) == [("alive", 300)]
+
+
+@respx.mock
+def test_app_beats_at_startup_and_stops_cleanly(settings, database):
+    route = respx.get(url__startswith=PUSH).respond(200, json={"ok": True})
+
+    async def go():
+        context = build_context(settings, database, loaded_sources())
+        stop = asyncio.Event()
+        app = asyncio.create_task(run_app(context, stop))
+        async with asyncio.timeout(10):
+            while not route.called:  # noqa: ASYNC110 - a mock cannot set an Event
+                await asyncio.sleep(0.05)
+        stop.set()
+        await app
+        return context
+
+    context = asyncio.run(go())
+    assert settings.alive_file.exists()
+    assert context.http.is_closed
+
+
+@respx.mock
+def test_crashed_job_is_reported_not_raised(settings, database, caplog):
+    route = respx.post(SEND).respond(200, json={"ok": True})
+
+    async def boom():
+        raise ValueError("kaput")
+
+    async def crash(context):
+        await guard_job("collect", context.alerts, boom)()
+
+    with caplog.at_level(logging.ERROR):
+        with_context(settings, database, crash)
+    assert b"collect" in route.calls[0].request.content
+    assert "job failed" in caplog.text
+
+
+@respx.mock
+def test_bad_reload_alerts_and_keeps_old_config(tmp_path, settings, database):
+    route = respx.post(SEND).respond(200, json={"ok": True})
+    path = tmp_path / "sources.yaml"
+    path.write_bytes(SOURCES_PATH.read_bytes())
+
+    async def break_and_reload(context):
+        path.write_text("broken: [", encoding="utf-8")
+        await reload_sources(context.sources, context.alerts)
+        return len(context.sources.current.config.active_queries)
+
+    result = with_context(settings, database, break_and_reload, loaded_sources(path))
+    assert result == 25 and route.call_count == 1
