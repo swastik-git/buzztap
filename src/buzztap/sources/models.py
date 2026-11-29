@@ -3,26 +3,20 @@
 import shlex
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import Field, StringConstraints, model_validator
+
+from buzztap.sources.base import NonEmpty, Percent, StrictModel, Term
+from buzztap.sources.scoring_models import Collection, ScoringRules
 
 Priority = Literal["P0", "P1", "P2"]
 Edition = Literal["global", "india"]
 Intent = Literal["product", "news", "how-to", "problem", "india"]
-NonEmpty = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
-Term = Annotated[str, StringConstraints(strip_whitespace=True, to_lower=True, min_length=1)]
 CategoryId = Annotated[str, StringConstraints(pattern=r"^C\d+$")]
 QueryId = Annotated[str, StringConstraints(pattern=r"^q\d+$")]
-Percent = Annotated[int, Field(ge=0, le=100)]
 Share = Annotated[float, Field(ge=0, le=1)]
 
 # Only these priorities can qualify an item (build plan Section 7).
 MATCHING_PRIORITIES = ("P0", "P1")
-
-
-class StrictModel(BaseModel):
-    """Base model: unknown keys are errors, so a typo cannot be silently ignored."""
-
-    model_config = ConfigDict(extra="forbid", frozen=True, populate_by_name=True)
 
 
 class Category(StrictModel):
@@ -95,8 +89,8 @@ class DirectFeeds(StrictModel):
     """All non-Google feeds."""
 
     note: str = Field("", alias="_note")
-    feeds: list[DirectFeed] = []
-    no_feed_check_manually: list[str] = []
+    feeds: list[DirectFeed] = Field(default_factory=list)
+    no_feed_check_manually: list[str] = Field(default_factory=list)
 
 
 class Rules(StrictModel):
@@ -151,6 +145,8 @@ class SourcesConfig(StrictModel):
     low_value_domains: list[Term]
     low_value_penalty: Percent
     rules: Rules
+    collection: Collection
+    scoring_rules: ScoringRules
     source_tiers: SourceTiers
 
     @model_validator(mode="before")

@@ -1073,6 +1073,46 @@ rules:
   trends_filter: 'Google Trends: use geo=US and geo=IN; keep an item only if its title or related news matches a P0/P1 keyword AND no block keyword; weak keywords alone never qualify; dedupe the same term
     across US and IN before scoring; tag IN matches with india_angle (no bonus)'
   unverified: flag_keywords add risk flag 'unverified' (shown with a warning in the digest, never auto-posted)
+# How non-search feeds are fetched (search queries carry their own refresh_minutes).
+collection:
+  trends_url: https://trends.google.com/trending/rss?geo={geo}
+  trends_refresh_minutes: 60
+  direct_refresh_minutes: 60
+# Points behind the rule-based score parts. The build plan names the factors, not the points.
+scoring_rules:
+  # Niche score (rule_score): used to rank items before the AI step, not in the final score.
+  niche_base:
+    P0: 60
+    P1: 40
+  # A how-to keyword counts only with one of these, or with a product keyword.
+  ai_context_terms:
+  - ai
+  - a.i.
+  - artificial intelligence
+  - llm
+  - gpt
+  - genai
+  - chatbot
+  novelty_window_days: 7
+  momentum:
+    per_source: 20
+    per_extra_query: 10
+    # The highest threshold reached wins.
+    traffic:
+    - min: 100000
+      points: 60
+    - min: 10000
+      points: 40
+    - min: 2000
+      points: 20
+  monetisation:
+    p0_product: 100
+    product_or_free: 50
+    free_terms:
+    - free
+    - free plan
+    - open-source
+    - affiliate
 source_tiers:
   tier1:
   - reuters.com

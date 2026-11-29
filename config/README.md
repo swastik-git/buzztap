@@ -1,7 +1,8 @@
 # config
 
 `sources.yaml` is the single source of truth for feeds, search queries, keywords, India tags,
-block and flag lists, rules, source tiers, score weights and the global/India mix. Edit it, not
+block and flag lists, rules, source tiers, score weights, the points behind each rule score
+(`scoring_rules`), collection settings and the global/India mix. Edit it, not
 the code.
 
 After editing:
