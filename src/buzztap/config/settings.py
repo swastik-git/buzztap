@@ -72,7 +72,7 @@ class Settings(BaseSettings):
     GROQ_API_KEY: SecretStr = SecretStr("")
     GROQ_EVAL_MODEL: str = "openai/gpt-oss-20b"
     GROQ_DRAFT_MODEL: str = "openai/gpt-oss-120b"
-    GROQ_FALLBACK_MODEL: str = "llama-3.3-70b-versatile"
+    GROQ_FALLBACK_MODEL: str = "qwen/qwen3.8-27b"
     GROQ_REASONING_EFFORT: Literal["low", "medium", "high"] = "low"
     OPENROUTER_API_KEY: SecretStr = SecretStr("")
     OR_MODELS: str = DEFAULT_OR_MODELS

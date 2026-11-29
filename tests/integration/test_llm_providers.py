@@ -70,7 +70,7 @@ def test_groq_request_shape_and_usage(settings, database):
 def test_failures_fall_back_without_hidden_retries(settings, database, failure):
     with respx.mock() as router:
         route = router.post(GROQ).mock(side_effect=[failure, reply(GOOD)])
-        assert ask(settings, database).model == "llama-3.3-70b-versatile"
+        assert ask(settings, database).model == "qwen/qwen3.8-27b"
         assert route.call_count == 2
         assert "reasoning_effort" not in sent(route, 1)
 

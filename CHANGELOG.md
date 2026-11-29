@@ -26,3 +26,4 @@ Phase 0: skeleton and operations.
 
 - `sources.yaml` gained tier scores, press-wire domains and the low-value domain penalty.
 - `sources.yaml` gained C11 keywords, so India startup and language stories can qualify.
+- Default Groq fallback model is `qwen/qwen3.8-27b`; `llama-3.3-70b-versatile` is no longer available.

@@ -150,7 +150,7 @@ def test_openrouter_quota_is_per_account(database, clock):
 def test_chain_order_and_missing_providers(tmp_path):
     settings = make_settings(tmp_path, OR_MODELS="a/b:free")
     chain = build_chain(settings, "draft", {"groq", "openrouter"})
-    expected = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "a/b:free"]
+    expected = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "a/b:free"]
     assert [m.model for m in chain] == expected
     assert build_chain(settings, "eval", {"openrouter"}) == [ModelRef("openrouter", "a/b:free")]
 

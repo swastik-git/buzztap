@@ -23,6 +23,7 @@ config, sources, common  settings, sources.yaml, time, logging, redaction
 | `uv.lock` and `pyproject.toml` instead of `requirements.txt` | Code standards |
 | `openai` held below version 3 | Version 3 uses a second HTTP library that `respx` cannot mock |
 | `tzdata` added to dependencies | `Asia/Kolkata` on Windows and slim images |
+| Groq fallback model is `qwen/qwen3.8-27b` | `llama-3.3-70b-versatile` is no longer offered by Groq |
 | Tier scores, press-wire domains and the low-value penalty added to `sources.yaml` | The YAML lacked these numbers, and none may be hard-coded |
 | Extra `.env` keys for timeouts, FTP port and daily LLM limits | Needed by Phase 0 features |
 | Timestamps and LLM quota days stored in UTC | Provider quotas reset on UTC (check the consoles) |
