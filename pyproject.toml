@@ -1,0 +1,86 @@
+[project]
+name = "buzztap"
+version = "0.1.0"
+description = "AI and automation news, ranked by AI, approved on Telegram, posted to Instagram and X."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "APScheduler>=3.11,<4",
+    "httpx>=0.27,<1",
+    # openai 3.x moved to httpx2, which respx cannot mock and adds a second HTTP stack.
+    "openai>=2,<3",
+    "pydantic>=2.14,<3",
+    "pydantic-settings>=2.16,<3",
+    "PyYAML>=6,<7",
+    # IANA time zones for Windows and slim images (Asia/Kolkata).
+    "tzdata",
+]
+
+[dependency-groups]
+dev = [
+    "mypy",
+    "pip-audit",
+    "pre-commit",
+    "pytest",
+    "pytest-cov",
+    "respx",
+    "ruff",
+    "types-PyYAML",
+]
+
+[build-system]
+requires = ["hatchling>=1.25,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/buzztap"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "UP", "B", "C4", "C90", "SIM", "S", "D", "PL", "RUF", "ASYNC", "T20", "PTH"]
+# PLR0913: dependency injection needs more than five constructor arguments.
+ignore = ["PLR0913"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["buzztap", "tests"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.per-file-ignores]
+# Tests: asserts and literal values are the point; names describe behaviour instead of docstrings.
+"tests/**" = ["D", "S101", "S105", "S106", "S321", "PLR2004"]
+# The command line prints its results.
+"src/buzztap/cli/**" = ["T201"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["src"]
+mypy_path = "src"
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["apscheduler.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["buzztap"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+skip_covered = true
