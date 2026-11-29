@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<rss xmlns:media="http://search.yahoo.com/mrss/" version="2.0">
+  <channel>
+    <generator>NFE/5.0</generator>
+    <title>"search" - Google News</title>
+    <link>https://news.google.com/search?q=search</link>
+    <language>en-US</language>
+    <item>
+      <title>ChatGPT rolls out a new feature for Excel users - TechCrunch</title>
+      <link>https://news.google.com/rss/articles/AAA?oc=5</link>
+      <guid isPermaLink="false">AAA</guid>
+      <pubDate>Mon, 30 Nov 2026 09:00:00 GMT</pubDate>
+      <description>&lt;a href="https://news.google.com/rss/articles/AAA?oc=5" target="_blank"&gt;ChatGPT rolls out a new feature for Excel users&lt;/a&gt;&amp;nbsp;&amp;nbsp;&lt;font color="#6f6f6f"&gt;TechCrunch&lt;/font&gt;</description>
+      <source url="https://www.techcrunch.com">TechCrunch</source>
+    </item>
+    <item>
+      <title>Sarvam launches a Hindi voice assistant - Inc42</title>
+      <link>https://news.google.com/rss/articles/BBB?oc=5</link>
+      <guid isPermaLink="false">BBB</guid>
+      <pubDate>Mon, 30 Nov 2026 08:00:00 GMT</pubDate>
+      <source url="https://inc42.com">Inc42</source>
+    </item>
+    <item>
+      <title>Bitcoin traders ask ChatGPT for stock tips - Daily Coin</title>
+      <link>https://news.google.com/rss/articles/CCC?oc=5</link>
+      <guid isPermaLink="false">CCC</guid>
+      <source url="https://dailycoin.example">Daily Coin</source>
+    </item>
+    <item>
+      <title>Ten gardening ideas for winter - Home Weekly</title>
+      <link>https://news.google.com/rss/articles/DDD?oc=5</link>
+      <guid isPermaLink="false">DDD</guid>
+      <source url="https://home.example">Home Weekly</source>
+    </item>
+    <item>
+      <title></title>
+      <link>https://news.google.com/rss/articles/EEE?oc=5</link>
+    </item>
+    <item>
+      <title>Unsafe link entry about ChatGPT</title>
+      <link>javascript:alert(1)</link>
+    </item>
+  </channel>
+</rss>

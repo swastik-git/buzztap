@@ -7,6 +7,7 @@ from buzztap.config import Settings
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES_PATH = ROOT / "config" / "sources.yaml"
+FIXTURES = ROOT / "tests" / "fixtures"
 
 NEWS_TOKEN = "111111111:" + "A" * 35
 OPS_TOKEN = "222222222:" + "B" * 35
