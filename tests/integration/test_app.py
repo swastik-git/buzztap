@@ -30,12 +30,15 @@ def with_context(settings, database, action, sources=None):
     return asyncio.run(go())
 
 
-def test_alive_job_is_scheduled_every_five_minutes(settings, database):
+def test_jobs_follow_the_build_plan_schedule(settings, database):
     async def jobs(context):
         scheduled = build_scheduler(context).get_jobs()
-        return [(j.id, j.trigger.interval.total_seconds()) for j in scheduled]
+        return [(j.id, str(j.trigger)) for j in scheduled]
 
-    assert with_context(settings, database, jobs) == [("alive", 300)]
+    scheduled = dict(with_context(settings, database, jobs))
+    assert scheduled["alive"] == "interval[0:05:00]"
+    assert scheduled["collect"] == "cron[minute='5']"
+    assert scheduled["expire"] == "cron[minute='40']"
 
 
 @respx.mock

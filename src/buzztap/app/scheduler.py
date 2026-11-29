@@ -5,6 +5,7 @@ from collections.abc import Awaitable, Callable
 from datetime import timedelta
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from apscheduler.triggers.cron import CronTrigger
 from apscheduler.triggers.interval import IntervalTrigger
 
 from buzztap.app.context import AppContext
@@ -16,11 +17,14 @@ log = logging.getLogger(__name__)
 
 ALIVE_INTERVAL = timedelta(minutes=5)
 MISFIRE_GRACE_SEC = 60
+# A late collection is still worth running.
+COLLECT_MISFIRE_GRACE_SEC = 600
+EXPIRE_MINUTE = 40
 Job = Callable[[], Awaitable[object]]
 
 
 def build_scheduler(context: AppContext) -> AsyncIOScheduler:
-    """Register every job. The first heartbeat runs immediately."""
+    """Register every job. The first heartbeat runs immediately; collection waits for its tick."""
     zone = context.settings.zone
     scheduler = AsyncIOScheduler(
         timezone=zone,
@@ -37,8 +41,21 @@ def build_scheduler(context: AppContext) -> AsyncIOScheduler:
         name="alive",
         next_run_time=utc_now(),
     )
-    # Phase 1 adds collect and expire; Phase 2 evaluate and digest;
-    # Phase 4 the Instagram token refresh; Phase 5 cleanup and the health line.
+    scheduler.add_job(
+        guard_job("collect", context.alerts, context.collector.run),
+        CronTrigger(minute=context.settings.COLLECT_CRON_MINUTE, timezone=zone),
+        id="collect",
+        name="collect",
+        misfire_grace_time=COLLECT_MISFIRE_GRACE_SEC,
+    )
+    scheduler.add_job(
+        guard_job("expire", context.alerts, context.expiry.run),
+        CronTrigger(minute=EXPIRE_MINUTE, timezone=zone),
+        id="expire",
+        name="expire",
+    )
+    # Phase 2 adds evaluate and digest; Phase 4 the Instagram token refresh;
+    # Phase 5 cleanup and the health line.
     return scheduler
 
 

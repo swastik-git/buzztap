@@ -1,12 +1,16 @@
 """Composition root: the one place that builds the running app's objects."""
 
 from dataclasses import dataclass
+from datetime import timedelta
 
 import httpx
 
 from buzztap.clients.http import make_client
 from buzztap.clients.kuma import KumaClient
 from buzztap.clients.telegram import TelegramClient
+from buzztap.collector.expiry import ExpiryJob
+from buzztap.collector.factory import build_collector
+from buzztap.collector.service import CollectorService
 from buzztap.common.redaction import Redactor
 from buzztap.config import Settings
 from buzztap.llm.client import LLMClient
@@ -17,6 +21,7 @@ from buzztap.sources.holder import SourcesHolder
 from buzztap.storage.alert_log import SqliteAlertLog
 from buzztap.storage.database import Database
 from buzztap.storage.llm_usage import SqliteUsageStore
+from buzztap.storage.news import SqliteNewsStore
 
 
 @dataclass(frozen=True)
@@ -30,6 +35,8 @@ class AppContext:
     alerts: AlertService
     heartbeat: Heartbeat
     llm: LLMClient
+    collector: CollectorService
+    expiry: ExpiryJob
 
     async def close(self) -> None:
         """Release connections."""
@@ -59,4 +66,14 @@ def build_context(settings: Settings, database: Database, sources: SourcesHolder
         settings.alive_file,
     )
     llm = build_llm_client(settings, SqliteUsageStore(database), alerts)
-    return AppContext(settings, database, sources, http, alerts, heartbeat, llm)
+    return AppContext(
+        settings=settings,
+        database=database,
+        sources=sources,
+        http=http,
+        alerts=alerts,
+        heartbeat=heartbeat,
+        llm=llm,
+        collector=build_collector(settings, database, sources, http),
+        expiry=ExpiryJob(SqliteNewsStore(database), timedelta(hours=settings.EXPIRE_HOURS)),
+    )
