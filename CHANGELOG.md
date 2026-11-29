@@ -25,3 +25,4 @@ Phase 0: skeleton and operations.
 ### Changed
 
 - `sources.yaml` gained tier scores, press-wire domains and the low-value domain penalty.
+- `sources.yaml` gained C11 keywords, so India startup and language stories can qualify.

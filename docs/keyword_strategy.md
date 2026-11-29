@@ -153,6 +153,16 @@ Niche: **Practical AI & Automation for Professionals**: global-first, with an In
 | C12 · Practical tutorials & use cases (evergreen) | best free | P1 | how-to |
 | C12 · Practical tutorials & use cases (evergreen) | comparison | P1 | how-to |
 | C12 · Practical tutorials & use cases (evergreen) | guide | P1 | how-to |
+| C11 · India angle: startups, languages, local pricing & availability | sarvam | P1 | india |
+| C11 · India angle: startups, languages, local pricing & availability | sarvam ai | P1 | india |
+| C11 · India angle: startups, languages, local pricing & availability | krutrim | P1 | india |
+| C11 · India angle: startups, languages, local pricing & availability | bharatgen | P1 | india |
+| C11 · India angle: startups, languages, local pricing & availability | indiaai mission | P1 | india |
+| C11 · India angle: startups, languages, local pricing & availability | indian ai startup | P1 | india |
+| C11 · India angle: startups, languages, local pricing & availability | bhashini | P1 | india |
+| C11 · India angle: startups, languages, local pricing & availability | indic language model | P1 | india |
+| C11 · India angle: startups, languages, local pricing & availability | hindi ai | P1 | india |
+| C11 · India angle: startups, languages, local pricing & availability | indian languages | P2 | india |
 
 **India-angle tag keywords** (tag only, no score boost): india, indian, ₹, rupee, rupee pricing, india pricing, available in india, hindi, hindi support, hindi ai, tamil ai, indian languages, indic language, bhashini, sarvam, krutrim, bharatgen, indiaai mission, indian ai startup, made in india ai, upi, upi ai, whatsapp ai, phonepe ai, paytm ai, jio ai, digilocker, ai jobs india, gst ai, ai for msme, placement, inr, hinglish, indic, price in india, launched in india, free in india, google pay india
 

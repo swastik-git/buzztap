@@ -30,7 +30,6 @@ config, sources, common  settings, sources.yaml, time, logging, redaction
 
 ## Open points for later phases
 
-- No keyword has category C11, so India-startup stories need another P0/P1 match to qualify.
 - `dedupe_key` as specified would merge two articles from one publisher and query (Phase 1).
 - How the niche score relates to the final score (Phase 1 and 2).
 - A table for the thumbs up and down votes (Phase 2 migration).

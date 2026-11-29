@@ -832,6 +832,46 @@ keywords:
   keyword: guide
   priority: P1
   intent: how-to
+- category: C11
+  keyword: sarvam
+  priority: P1
+  intent: india
+- category: C11
+  keyword: sarvam ai
+  priority: P1
+  intent: india
+- category: C11
+  keyword: krutrim
+  priority: P1
+  intent: india
+- category: C11
+  keyword: bharatgen
+  priority: P1
+  intent: india
+- category: C11
+  keyword: indiaai mission
+  priority: P1
+  intent: india
+- category: C11
+  keyword: indian ai startup
+  priority: P1
+  intent: india
+- category: C11
+  keyword: bhashini
+  priority: P1
+  intent: india
+- category: C11
+  keyword: indic language model
+  priority: P1
+  intent: india
+- category: C11
+  keyword: hindi ai
+  priority: P1
+  intent: india
+- category: C11
+  keyword: indian languages
+  priority: P2
+  intent: india
 weak_keywords:
 - google
 - microsoft

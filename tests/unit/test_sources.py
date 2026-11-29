@@ -40,6 +40,8 @@ def test_real_file_is_valid():
     assert "series a" in loaded.funding_only.drop_if_any
     assert "how to" in loaded.academic_only.unless_any
     assert "queries: 33 total, 25 active" in summarise(loaded)
+    # Every category with an active query can qualify its own stories.
+    assert not any("no P0/P1 keywords" in warning for warning in loaded.warnings)
 
 
 @pytest.mark.parametrize(
@@ -89,6 +91,7 @@ def test_quality_warnings(tmp_path, raw):
     data = changed(raw, ["direct_feeds", "feeds", 0, "enabled"], True)
     data["rss_queries"][0]["refresh_minutes"] = 5
     data["weak_keywords"].append("chatgpt")
+    data["keywords"] = [k for k in data["keywords"] if k["category"] != "C11"]
     warnings = "\n".join(load_sources(write(tmp_path, data)).warnings)
     for expected in ("P2 keywords", "C11", "chatgpt", "q01", "direct feed"):
         assert expected in warnings
