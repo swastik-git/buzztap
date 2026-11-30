@@ -44,31 +44,18 @@ class SqliteDraftStore:
     def create(self, new: NewDraft) -> Draft:
         """Store a ready draft, supersede older ready ones and mark the story `DRAFTED`."""
         now = to_iso(self._clock())
-        news_id, copy = new.news_id, new.copy
+        news_id = new.news_id
         self._db.conn.execute(
             "UPDATE drafts SET status = ? WHERE news_id = ? AND status = ?",
             (DraftStatus.SUPERSEDED, news_id, DraftStatus.READY),
         )
-        cursor = self._db.conn.execute(
-            "INSERT INTO drafts(news_id, x_text, ig_caption, hashtags, card_title, card_sub, "
-            "card_path, card_url, alt_text, model_used, status, warnings, created_at) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (
-                news_id,
-                copy.x_text,
-                copy.ig_caption,
-                json.dumps(copy.hashtags, ensure_ascii=False),
-                copy.card_title,
-                copy.card_sub,
-                new.card_path,
-                new.card_url,
-                copy.alt_text,
-                new.model_used,
-                DraftStatus.READY,
-                json.dumps(list(new.warnings), ensure_ascii=False),
-                now,
-            ),
+        row = {**_columns(new), "status": DraftStatus.READY, "created_at": now}
+        # Column names come from `_columns`, never from outside.
+        insert = (
+            f"INSERT INTO drafts({', '.join(row)}) "  # noqa: S608
+            f"VALUES ({', '.join('?' for _ in row)})"
         )
+        cursor = self._db.conn.execute(insert, tuple(row.values()))
         self._db.conn.execute(
             "UPDATE news SET status = ?, status_changed_at = ? WHERE id = ? AND status != ?",
             (NewsStatus.DRAFTED, now, news_id, NewsStatus.DRAFTED),
@@ -121,6 +108,29 @@ class SqliteDraftStore:
         return self._db.kv_get(f"{_EDIT_PREFIX}{message_id}") or ""
 
 
+def _columns(new: NewDraft) -> dict[str, object]:
+    copy = new.copy
+    return {
+        "news_id": new.news_id,
+        "x_text": copy.x_text,
+        "ig_caption": copy.ig_caption,
+        "hashtags": _to_json(copy.hashtags),
+        "card_title": copy.card_title,
+        "card_sub": copy.card_sub,
+        "card_points": _to_json(copy.card_points),
+        "card_path": new.card_path,
+        "card_url": new.card_url,
+        "alt_text": copy.alt_text,
+        "model_used": new.model_used,
+        "warnings": _to_json(new.warnings),
+        "source_url": new.source_url,
+    }
+
+
+def _to_json(values: Sequence[str]) -> str:
+    return json.dumps(list(values), ensure_ascii=False)
+
+
 def _to_draft(row: sqlite3.Row) -> Draft:
     return Draft(
         id=row["id"],
@@ -132,10 +142,12 @@ def _to_draft(row: sqlite3.Row) -> Draft:
             card_title=row["card_title"] or "",
             card_sub=row["card_sub"] or "",
             alt_text=row["alt_text"] or "",
+            card_points=tuple(json.loads(row["card_points"] or "[]")),
         ),
         card_path=row["card_path"] or "",
         card_url=row["card_url"] or "",
         model_used=row["model_used"] or "",
         status=DraftStatus(row["status"]),
         warnings=tuple(json.loads(row["warnings"] or "[]")),
+        source_url=row["source_url"] or "",
     )
