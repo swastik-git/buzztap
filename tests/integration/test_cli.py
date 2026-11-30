@@ -8,6 +8,13 @@ from buzztap.cli import commands
 from buzztap.cli.main import main
 from tests.factories import FIXTURES, SOURCES_PATH
 
+EMPTY_FEED = b'<rss version="2.0"><channel><title>x</title></channel></rss>'
+
+
+def quiet_publisher_feeds(router):
+    """Answer every other address with an empty feed. Register this last."""
+    router.get(url__startswith="https://").respond(200, content=EMPTY_FEED)
+
 
 @pytest.fixture(autouse=True)
 def _isolated(tmp_path, monkeypatch):
@@ -75,8 +82,9 @@ def test_collect_then_report(monkeypatch, capsys):
         router.get(url__startswith="https://trends.google.com").mock(
             return_value=httpx.Response(200, content=trends)
         )
+        quiet_publisher_feeds(router)
         assert main(["collect", "--once"]) == 0
-        assert "27 feed(s) fetched, 0 failed" in capsys.readouterr().out
+        assert "33 feed(s) fetched, 0 failed" in capsys.readouterr().out
         assert main(["collect", "--once"]) == 0
         assert "Nothing was due" in capsys.readouterr().out
         assert main(["collect", "--once", "--force"]) == 0
@@ -133,6 +141,7 @@ def test_evaluate_reports_a_failure(monkeypatch, tmp_path, capsys):
     with respx.mock() as router:
         router.get(url__startswith="https://news.google.com").respond(200, content=news)
         router.get(url__startswith="https://trends.google.com").respond(200, content=news)
+        quiet_publisher_feeds(router)
         assert main(["collect", "--once"]) == 0
     # No API key is configured, so every model is unavailable.
     assert main(["evaluate", "--once"]) == 1
@@ -166,6 +175,7 @@ def test_evaluate_and_digest_end_to_end(monkeypatch, capsys):
         router.get(url__startswith="https://trends.google.com").respond(200, content=news)
         router.post("https://api.groq.com/openai/v1/chat/completions").mock(side_effect=judge)
         send = router.post(url__regex=r".*/sendMessage").respond(200, json={"ok": True})
+        quiet_publisher_feeds(router)
         assert main(["collect", "--once"]) == 0
         assert main(["evaluate", "--once"]) == 0
         assert main(["digest", "--once", "--force"]) == 0

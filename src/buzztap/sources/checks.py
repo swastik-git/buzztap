@@ -93,9 +93,4 @@ def _feed_warnings(cfg: SourcesConfig) -> list[str]:
         for q in cfg.rss_queries
         if q.refresh_minutes != USUAL_REFRESH_MINUTES[q.type]
     ]
-    warnings += [
-        f"direct feed {feed.name!r} is enabled; check that its URL returns a feed"
-        for feed in cfg.direct_feeds.feeds
-        if feed.enabled
-    ]
     return warnings

@@ -45,7 +45,9 @@ class FakePusher:
 
 
 def fixtures(url: str) -> FetchResult:
-    return TRENDS if "trends.google" in url else NEWS
+    if "trends.google" in url:
+        return TRENDS
+    return NEWS if "news.google" in url else EMPTY
 
 
 @pytest.fixture
@@ -84,8 +86,8 @@ def rows(database, where="1"):
 def test_first_run_stores_items_with_query_ids(build, database):
     service, fetcher, pusher, waits = build()
     report = asyncio.run(service.run())
-    assert (report.due, report.failed, len(fetcher.calls)) == (27, 0, 27)
-    assert waits == [7.0] * 26  # polite spacing between requests
+    assert (report.due, report.failed, len(fetcher.calls)) == (33, 0, 33)
+    assert waits == [7.0] * 32  # polite spacing between requests
     stored = {r["title"]: r for r in rows(database)}
     excel = stored["ChatGPT rolls out a new feature for Excel users"]
     assert (excel["query_id"], excel["status"], excel["source_tier"]) == ("q01", "NEW", "tier1")
@@ -122,7 +124,7 @@ def test_nothing_is_due_straight_after_a_run(build, clock):
     assert asyncio.run(service.run()).due == 0
     clock.advance(minutes=60)
     report = asyncio.run(service.run())
-    assert report.due == 22  # the five 12-hour searches wait
+    assert report.due == 28  # the five 12-hour searches wait
     assert ('"v1"') in {etag for _, etag in fetcher.calls}
 
 
@@ -134,6 +136,8 @@ def test_near_duplicate_raises_momentum(build, database):
     )
 
     def answer(url):
+        if "news.google" not in url:
+            return EMPTY
         later = "%22launches%22%20OR" in url
         return FetchResult(FetchStatus.OK, "200", second if later else first)
 
@@ -173,7 +177,7 @@ def test_failures_are_counted_and_backed_off(build, database, clock):
 
     service, _, pusher, _ = build(broken)
     report = asyncio.run(service.run())
-    assert (report.failed, report.succeeded, pusher.pushed) == (27, False, [])
+    assert (report.failed, report.succeeded, pusher.pushed) == (33, False, [])
     clock.advance(minutes=90)
     # Searches wait the two hours the server asked for; trends retry after five minutes.
     assert asyncio.run(service.run()).due == 2

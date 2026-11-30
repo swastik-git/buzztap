@@ -93,7 +93,7 @@ def test_quality_warnings(tmp_path, raw):
     data["weak_keywords"].append("chatgpt")
     data["keywords"] = [k for k in data["keywords"] if k["category"] != "C11"]
     warnings = "\n".join(load_sources(write(tmp_path, data)).warnings)
-    for expected in ("P2 keywords", "C11", "chatgpt", "q01", "direct feed"):
+    for expected in ("P2 keywords", "C11", "chatgpt", "q01"):
         assert expected in warnings
 
 

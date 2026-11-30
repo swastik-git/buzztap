@@ -14,12 +14,13 @@ def config():
     return load_sources(SOURCES_PATH).config
 
 
-def test_plan_lists_active_searches_and_trends(config):
+def test_plan_lists_searches_trends_and_publisher_feeds(config):
     plan = build_plan(config, ["IN", "US"])
     searches = [s for s in plan if s.kind is FeedKind.GOOGLE_NEWS]
-    assert len(searches) == 25 and len(plan) == 27
-    assert [s.id for s in plan[-2:]] == ["trends_us", "trends_in"]
-    assert plan[-1].url.endswith("?geo=IN") and plan[-1].edition is Edition.TRENDS_IN
+    assert len(searches) == 25 and len(plan) == 33
+    assert [s.id for s in plan[25:27]] == ["trends_us", "trends_in"]
+    assert plan[26].url.endswith("?geo=IN") and plan[26].edition is Edition.TRENDS_IN
+    assert all(s.kind is FeedKind.DIRECT for s in plan[27:])
     by_id = {s.id: s for s in plan}
     assert "q11" not in by_id  # inactive
     assert by_id["q07"].refresh == timedelta(minutes=720)
@@ -28,8 +29,9 @@ def test_plan_lists_active_searches_and_trends(config):
 
 def test_only_enabled_direct_feeds(config):
     feeds = config.direct_feeds.feeds
-    enabled = feeds[0].model_copy(update={"enabled": True})
-    direct = config.direct_feeds.model_copy(update={"feeds": [enabled, *feeds[1:]]})
+    enabled = feeds[0]
+    disabled = [feed.model_copy(update={"enabled": False}) for feed in feeds[1:]]
+    direct = config.direct_feeds.model_copy(update={"feeds": [enabled, *disabled]})
     plan = build_plan(config.model_copy(update={"direct_feeds": direct}), [])
     assert [s.id for s in plan if s.kind is FeedKind.DIRECT] == [f"feed:{enabled.name}"]
 
