@@ -26,6 +26,15 @@ DEFAULT_OR_MODELS = (
     "nvidia/nemotron-3-ultra-550b-a55b:free"
 )
 
+_HOSTINGER_FIELDS = (
+    "HOSTINGER_FTP_HOST",
+    "HOSTINGER_FTP_USER",
+    "HOSTINGER_FTP_PASS",
+    "HOSTINGER_FTP_DIR",
+    "MEDIA_BASE_URL",
+)
+_PLACEHOLDER_DOMAIN = "yourdomain.com"
+
 
 class MissingSettingError(RuntimeError):
     """A feature needs a setting that is empty."""
@@ -193,6 +202,38 @@ class Settings(BaseSettings):
         """Start and end of the no-digest window, local time."""
         start, end = self.QUIET_HOURS.split("-")
         return time.fromisoformat(start), time.fromisoformat(end)
+
+    @property
+    def instagram_missing(self) -> list[str]:
+        """Settings still needed before Instagram is enabled."""
+        return self._missing("IG_USER_ID", "IG_ACCESS_TOKEN")
+
+    @property
+    def instagram_enabled(self) -> bool:
+        """True once every Instagram setting is filled in."""
+        return not self.instagram_missing
+
+    @property
+    def hostinger_missing(self) -> list[str]:
+        """Settings still needed before Hostinger uploads are enabled."""
+        missing = self._missing(*_HOSTINGER_FIELDS)
+        # The example address of earlier `.env.example` files is not a real one.
+        if _PLACEHOLDER_DOMAIN in self.MEDIA_BASE_URL:
+            missing.append("MEDIA_BASE_URL")
+        return missing
+
+    @property
+    def hostinger_enabled(self) -> bool:
+        """True once every Hostinger setting is filled in."""
+        return not self.hostinger_missing
+
+    def _missing(self, *names: str) -> list[str]:
+        values = ((name, getattr(self, name)) for name in names)
+        return [
+            name
+            for name, value in values
+            if not (value.get_secret_value() if isinstance(value, SecretStr) else value).strip()
+        ]
 
     @property
     def cards_dir(self) -> Path:
