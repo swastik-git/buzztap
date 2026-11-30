@@ -29,6 +29,7 @@ def test_dockerfile_is_multi_stage_pinned_and_non_root():
     assert bases == ["python:3.12.10-slim", "python:3.12.10-slim"]
     assert "uv sync --frozen" in text
     assert "USER app" in text
+    assert "libfribidi0" in text and "COPY assets" in text
     assert "HEALTHCHECK" in text and "/data/.alive" in text
     assert 'CMD ["python", "-m", "buzztap", "run"]' in text
 

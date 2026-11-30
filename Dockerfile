@@ -28,9 +28,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PATH=/app/.venv/bin:$PATH
 
 WORKDIR /app
-RUN useradd --uid 1000 --no-create-home app && mkdir -p /data && chown app /data
+# libfribidi lets Pillow shape Hindi text correctly on image cards.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libfribidi0 \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --uid 1000 --no-create-home app && mkdir -p /data && chown app /data
 COPY --from=build /app/.venv ./.venv
 COPY config ./config
+COPY assets ./assets
 USER app
 
 # The alive job rewrites this file every 5 minutes.

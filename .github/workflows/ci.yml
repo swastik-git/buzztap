@@ -41,3 +41,7 @@ jobs:
         run: docker build -t buzztap:ci .
       - name: Validate the sources file inside the image
         run: docker run --rm buzztap:ci python -m buzztap validate-sources
+      - name: Check Hindi text shaping in the image
+        run: >
+          docker run --rm buzztap:ci python -c
+          "from PIL import features; assert features.check('raqm'), 'raqm missing'"
