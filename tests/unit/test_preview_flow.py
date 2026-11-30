@@ -76,31 +76,29 @@ def flow(drafter=None, notes=None, sender=None):
 
 
 def test_preview_text_and_buttons():
-    text = preview_text(DRAFT, caption_shown=False, note=DRY_RUN_NOTE)
+    text = preview_text(replace(DRAFT, source_url="https://a.example/s"), note=DRY_RUN_NOTE)
     assert "Draft #3" in text and "⚠️ Check &lt;this&gt;" in text
     assert "X &lt;text&gt; &amp; more" in text and "(15 characters)" in text
     assert "DRY_RUN is on" in text and "Caption\n\n#AI" in text
+    assert '<a href="https://a.example/s">' in text
     keys = preview_keyboard(DRAFT)["inline_keyboard"]
     data = [b.get("callback_data") for row in keys for b in row]
     assert data == ["ap:3", None, "xp:3", "rg:3", "ei:3", "ex:3", "rj:3"]
     assert keys[1][0]["url"] == "https://twitter.com/intent/tweet?text=X+%3Ctext%3E+%26+more"
 
 
-def test_short_caption_goes_under_the_card():
+def test_card_then_the_full_post():
     sender = FakeSender()
     asyncio.run(send_preview(sender, "42", DRAFT))
-    assert sender.photos == ["Caption\n\n#AI"]
-    assert "Instagram" not in sender.html[0][0] and "DRY_RUN" not in sender.html[0][0]
+    assert sender.photos == ["Title"]
+    text = sender.html[0][0]
+    assert "<b>Instagram</b>" in text and "Caption" in text and "DRY_RUN" not in text
 
 
-def test_long_caption_and_failed_photo_move_into_the_text():
-    long = replace(DRAFT, copy=replace(COPY, ig_caption="c" * 1100))
-    sender = FakeSender()
-    asyncio.run(send_preview(sender, "42", long))
-    assert sender.photos == ["Title"] and "<b>Instagram</b>" in sender.html[0][0]
+def test_text_is_sent_even_without_a_photo():
     sender = FakeSender(photo_ok=False)
-    asyncio.run(send_preview(sender, "42", DRAFT))
-    assert "<b>Instagram</b>" in sender.html[0][0]
+    asyncio.run(send_preview(sender, "42", replace(DRAFT, card_path="")))
+    assert sender.photos == [] and "Caption" in sender.html[0][0]
 
 
 def test_double_tap_drafts_once():

@@ -5,7 +5,6 @@ from pathlib import Path
 from typing import Protocol
 from urllib.parse import urlencode
 
-from buzztap.clients.telegram import MAX_CAPTION_CHARS
 from buzztap.digest.formatting import Keyboard
 from buzztap.domain.drafting import Draft
 
@@ -48,14 +47,16 @@ def mode_note(*, dry_run: bool, enabled: bool) -> str:
     return "" if enabled else DISABLED_NOTE
 
 
-def preview_text(draft: Draft, *, caption_shown: bool, note: str = "") -> str:
-    """The message under the card: warnings, texts and notes."""
+def preview_text(draft: Draft, *, note: str = "") -> str:
+    """The message under the card: source, warnings, both full texts and notes."""
     copy = draft.copy
     parts = [f"<b>Draft #{draft.id}</b> · written by {html.escape(draft.model_used)}"]
+    if draft.source_url:
+        link = html.escape(draft.source_url)
+        parts.append(f'🔗 <a href="{link}">Read the source article</a>')
     parts += [f"⚠️ {html.escape(warning)}" for warning in draft.warnings]
-    if not caption_shown:
-        parts.append(f"<b>Instagram</b>\n{html.escape(caption_of(draft))}")
-    parts.append(f"<b>X</b> ({len(copy.x_text)} characters)\n{html.escape(copy.x_text)}")
+    parts.append(f"📸 <b>Instagram</b>\n{html.escape(caption_of(draft))}")
+    parts.append(f"🐦 <b>X</b> ({len(copy.x_text)} characters)\n{html.escape(copy.x_text)}")
     if note:
         parts.append(f"<i>{note}</i>")
     return "\n\n".join(parts)
@@ -88,19 +89,11 @@ def preview_keyboard(draft: Draft) -> Keyboard:
 async def send_preview(
     sender: PreviewSender, chat_id: str, draft: Draft, *, note: str = ""
 ) -> bool:
-    """Send the card, then the texts with buttons.
+    """Send the card, then the full texts with buttons.
 
     Returns:
         True if the buttons arrived.
     """
-    caption = caption_of(draft)
-    fits = len(caption) <= MAX_CAPTION_CHARS
-    shown = False
     if draft.card_path:
-        photo_caption = caption if fits else draft.copy.card_title
-        shown = await sender.send_photo(chat_id, Path(draft.card_path), photo_caption)
-    return await sender.send_html(
-        chat_id,
-        preview_text(draft, caption_shown=shown and fits, note=note),
-        preview_keyboard(draft),
-    )
+        await sender.send_photo(chat_id, Path(draft.card_path), draft.copy.card_title)
+    return await sender.send_html(chat_id, preview_text(draft, note=note), preview_keyboard(draft))
