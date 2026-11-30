@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-30
+
+Phase 5: upkeep and deployment.
+
+### Added
+
+- Daily health line, hourly disk check, daily database backup and the `backup` command.
+- Weekly cleanup of image cards older than 30 days, locally and on Hostinger.
+- Fortnightly search review sent to the Ops bot.
+- Optional n8n webhook for confirmed posts.
+- Server, upkeep, go-live and troubleshooting runbook.
+
 ### Changed
 
 - Instagram and Hostinger stay disabled until their settings are complete: no upload is

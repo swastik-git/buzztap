@@ -11,6 +11,7 @@
 | `telegram_bot/` | News bot commands, buttons and draft previews |
 | `drafting/` | Post text and image card |
 | `publishing/` | Instagram and X publishing |
+| `maintenance/` | Health line, backups, cleanup, search review |
 | `domain/` | Data shared between layers |
 | `doctor/` | Setup checks |
 | `llm/` | Model chain, JSON replies, quota |
@@ -21,4 +22,4 @@
 | `config/` | Settings from `.env` |
 | `common/` | Time, logging, redaction |
 
-Phase 5 adds `maintenance/`. See [../../docs/architecture.md](../../docs/architecture.md).
+See [../../docs/architecture.md](../../docs/architecture.md).

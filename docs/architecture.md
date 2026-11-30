@@ -8,7 +8,7 @@ Dependencies point downwards; a test fails on any import cycle.
 cli                              arguments and exit codes
 app, doctor                      composition: build concrete objects and inject them
 collector, evaluator, digest,    workflows, written against interfaces (ports.py)
-drafting, publishing, telegram_bot, llm, ops
+drafting, publishing, telegram_bot, maintenance, llm, ops
 scoring                          pure rules: filters, scores, similarity
 clients, storage                 adapters: HTTP, Telegram, Kuma, FTPS, models, SQLite
 config, sources, domain, common  settings, sources.yaml, shared data, helpers
@@ -60,6 +60,11 @@ where concrete implementations are chosen.
 | `X_MODE=api` is not implemented | The spec asks for a stub only; the API is paid |
 | Instagram calls are never retried automatically | A repeated publish could post twice |
 | Instagram and Hostinger switch on when their settings are complete | Chosen by the owner: built now, used later |
+| BuzzTap writes its own daily database backup | The server's backup script is left unchanged; add the folder to it when wanted |
+| Cleanup deletes only cards inside BuzzTap's folders | A stored path or URL elsewhere is never removed |
+| The feed review runs on odd ISO weeks | "Every other Sunday" without extra state |
+| "No approved post" is suggested only after something was posted | Otherwise a digest-only period would suggest dropping every search |
+| The n8n hand-off is one optional webhook | Failures are logged and never block a post |
 
 ## Open points
 
