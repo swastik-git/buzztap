@@ -5,8 +5,8 @@ from datetime import timedelta
 
 from buzztap.app.parts import Parts
 from buzztap.clients.instagram import InstagramClient
+from buzztap.clients.n8n import WebhookHook
 from buzztap.publishing.container import ContainerFinisher
-from buzztap.publishing.ports import PostHook
 from buzztap.publishing.service import PublishConfig, Publisher, PublisherDeps
 from buzztap.publishing.tokens import TokenKeeper, current_token
 from buzztap.storage.drafts import SqliteDraftStore
@@ -21,9 +21,14 @@ class Publishing:
     tokens: TokenKeeper
 
 
-def build_publishing(parts: Parts, hook: PostHook | None = None) -> Publishing:
+def build_publishing(parts: Parts) -> Publishing:
     """Assemble publishing. The newest stored token is used for every call."""
     settings = parts.settings
+    hook = WebhookHook(
+        parts.http,
+        settings.N8N_POST_WEBHOOK.get_secret_value(),
+        settings.N8N_WEBHOOK_SECRET.get_secret_value(),
+    )
 
     def token() -> str:
         return current_token(parts.database, settings.IG_ACCESS_TOKEN.get_secret_value())
