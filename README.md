@@ -3,8 +3,8 @@
 The most useful AI tools and automation news, ranked by AI, approved on Telegram, posted to
 Instagram and X. Nothing is published without an Approve tap.
 
-**Status:** Phase 1 is built: news is collected, filtered, scored and stored. The AI
-evaluation and Telegram digest arrive in Phase 2.
+**Status:** Phase 2 is built: news is collected, scored by AI and sent to Telegram as a
+digest with 👍/👎 buttons. Drafting arrives in Phase 3.
 
 ## Architecture
 
@@ -18,8 +18,8 @@ evaluation and Telegram digest arrive in Phase 2.
                                         v                            v
                           llm: Groq -> OpenRouter free       Hostinger, Instagram
 
- Built now: collector and scoring, app (schedule), storage (SQLite), ops (Kuma,
-            Telegram alerts), llm, doctor, sources loader, settings, logging
+ Built now: collector, scoring, evaluator, digest, News bot, app (schedule), storage,
+            ops (Kuma, alerts), llm, doctor, sources loader, settings, logging
 ```
 
 One Python process in one container (512 MB, half a CPU).
@@ -54,12 +54,21 @@ uv run python -m buzztap validate-sources
 uv run python -m buzztap doctor --skip ig,ftp
 uv run python -m buzztap collect --once      # fetch due feeds (about 3 minutes)
 uv run python -m buzztap feeds-report        # counts per feed, last 14 days
-uv run python -m buzztap run                 # all jobs; Ctrl+C to stop
+uv run python -m buzztap evaluate --once     # one AI batch of the best new stories
+uv run python -m buzztap digest --once       # send a digest; --force ignores quiet hours
+uv run python -m buzztap run                 # all jobs and the News bot; Ctrl+C to stop
 ```
 
 `collect --force` ignores refresh intervals. `FETCH_SPACING_SEC` sets the pause between
 requests (5-10 seconds is polite). While `run` is active it collects hourly at `:05` and
-expires old items at `:40`.
+expires old items at `:40`, and evaluates and sends a digest every `EVAL_EVERY_HOURS` at
+`:15` (no digest in quiet hours).
+
+Bot commands: `/top /status /stats /feeds /reload /pause /resume /quiet on|off /help`.
+Run only one copy of the app per bot.
+
+**Quality gate:** run digests for 7 days and tap 👍 or 👎 on each pick. `/stats` shows the
+👍 share; the plan wants at least 50% before relying on drafts.
 
 View stored news:
 

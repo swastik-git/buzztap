@@ -6,6 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-30
+
+Phase 2: AI evaluation, Telegram digest and News bot.
+
+### Added
+
+- Batched AI evaluation with validated replies, risk flags, the seven-factor opportunity score
+  and the Kuma "Evaluator" push.
+- Digest of the best stories as a readable list: quality gates, India cap, fuzzy duplicate and
+  cooldown checks, quiet hours, one message per run.
+- News bot with 👍/👎 votes, "Skip all", and `/top /status /stats /feeds /reload /pause /resume
+  /quiet /help`, answering only the owner's chat.
+- Commands `evaluate --once` and `digest --once [--force]`; a two-hourly job.
+- Migration `003_digests.sql`; `evaluation` and `mix.india_only_per_10` in `sources.yaml`.
+- Dependency `python-telegram-bot` 21.
+
 ## [0.2.0] - 2026-11-30
 
 Phase 1: collector, scoring and dedupe.

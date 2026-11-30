@@ -7,7 +7,8 @@ Dependencies point downwards; a test fails on any import cycle.
 ```
 cli                              arguments and exit codes
 app, doctor                      composition: build concrete objects and inject them
-collector, llm, ops              workflows, written against interfaces (ports.py)
+collector, evaluator, digest,    workflows, written against interfaces (ports.py)
+telegram_bot, llm, ops
 scoring                          pure rules: filters, scores, similarity
 clients, storage                 adapters: HTTP, Telegram, Kuma, FTPS, models, SQLite
 config, sources, domain, common  settings, sources.yaml, shared data, helpers
@@ -37,6 +38,15 @@ where concrete implementations are chosen.
 | Language is detected from the writing script | No extra dependency (the spec allows it) |
 | A near-duplicate is stored as `SKIPPED_DUP` at collection time | It still counts towards momentum |
 | Extra `feed_state` table | Conditional requests, refresh intervals and backoff |
+| The digest is a readable list with full headlines and links, not the spec's table | Chosen by the owner; the table cut headlines to about 20 characters |
+| No per-publisher or per-topic cap | Chosen by the owner (the spec has none) |
+| "Skip all" marks the digest's stories `REJECTED` | Chosen by the owner |
+| The score shown as "score" is the final score; `ai_score` is the AI factors alone | The spec does not define the AI column |
+| `/pause` stops digests only | Collection and evaluation keep the data fresh |
+| `/quiet off` lets digests arrive at night; `/quiet on` restores quiet hours | The spec does not define the argument |
+| `mix.india_only_per_10` and an `evaluation` section added to `sources.yaml` | Numbers and flag lists must not be hard-coded |
+| `death` and `tragedy` are defined as real people in the prompt | So "the death of email" is not skipped |
+| Votes, digests and digest items have their own tables (migration 003) | The spec asks to store votes but defines no table |
 
 ## Open points
 
@@ -44,7 +54,6 @@ where concrete implementations are chosen.
   context for it, or removing it from `sources.yaml`.
 - Similar titles can be marked duplicates wrongly ("self-host n8n with Coolify" and
   "with Docker" pass the 85 threshold). `FUZZY_THRESHOLD` controls this.
-- The 24 h cooldown and the fuzzy check against posted items arrive in Phase 2.
-- A table for the thumbs up and down votes (Phase 2 migration).
+- One popular topic can fill a digest; a per-topic cap can be added if the votes show it.
 - The strategy document's alert for 30% of queries returning nothing is not built; the
   "Feed has data" monitor covers a run with no items at all.
