@@ -5,6 +5,7 @@ from collections.abc import Awaitable, Callable
 from datetime import timedelta
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from apscheduler.triggers.base import BaseTrigger
 from apscheduler.triggers.cron import CronTrigger
 from apscheduler.triggers.interval import IntervalTrigger
 
@@ -17,14 +18,16 @@ log = logging.getLogger(__name__)
 
 ALIVE_INTERVAL = timedelta(minutes=5)
 MISFIRE_GRACE_SEC = 60
-# A late collection is still worth running.
-COLLECT_MISFIRE_GRACE_SEC = 600
+# A late collection or evaluation is still worth running.
+LATE_RUN_JOBS = ("collect", "evaluate")
+LATE_RUN_GRACE_SEC = 600
 EXPIRE_MINUTE = 40
+EVALUATE_MINUTE = 15
 Job = Callable[[], Awaitable[object]]
 
 
 def build_scheduler(context: AppContext) -> AsyncIOScheduler:
-    """Register every job. The first heartbeat runs immediately; collection waits for its tick."""
+    """Register every job. The first heartbeat runs immediately; the rest wait for their tick."""
     zone = context.settings.zone
     scheduler = AsyncIOScheduler(
         timezone=zone,
@@ -34,29 +37,51 @@ def build_scheduler(context: AppContext) -> AsyncIOScheduler:
             "misfire_grace_time": MISFIRE_GRACE_SEC,
         },
     )
-    scheduler.add_job(
-        guard_job("alive", context.alerts, context.heartbeat.beat),
+    _add_job(
+        scheduler,
+        context,
+        "alive",
+        context.heartbeat.beat,
         IntervalTrigger(seconds=int(ALIVE_INTERVAL.total_seconds()), timezone=zone),
-        id="alive",
-        name="alive",
         next_run_time=utc_now(),
     )
-    scheduler.add_job(
-        guard_job("collect", context.alerts, context.collector.run),
-        CronTrigger(minute=context.settings.COLLECT_CRON_MINUTE, timezone=zone),
-        id="collect",
-        name="collect",
-        misfire_grace_time=COLLECT_MISFIRE_GRACE_SEC,
-    )
-    scheduler.add_job(
-        guard_job("expire", context.alerts, context.expiry.run),
-        CronTrigger(minute=EXPIRE_MINUTE, timezone=zone),
-        id="expire",
-        name="expire",
-    )
-    # Phase 2 adds evaluate and digest; Phase 4 the Instagram token refresh;
-    # Phase 5 cleanup and the health line.
+    for name, job, trigger in _timed_jobs(context):
+        _add_job(scheduler, context, name, job, trigger)
+    # Later phases add the Instagram token refresh, card cleanup and the health line.
     return scheduler
+
+
+def _timed_jobs(context: AppContext) -> list[tuple[str, Job, CronTrigger]]:
+    settings = context.settings
+    zone = settings.zone
+    return [
+        (
+            "collect",
+            context.collector.run,
+            CronTrigger(minute=settings.COLLECT_CRON_MINUTE, timezone=zone),
+        ),
+        ("expire", context.expiry.run, CronTrigger(minute=EXPIRE_MINUTE, timezone=zone)),
+        (
+            "evaluate",
+            context.pipeline.evaluate_and_digest,
+            CronTrigger(
+                hour=f"*/{settings.EVAL_EVERY_HOURS}", minute=EVALUATE_MINUTE, timezone=zone
+            ),
+        ),
+    ]
+
+
+def _add_job(
+    scheduler: AsyncIOScheduler,
+    context: AppContext,
+    name: str,
+    job: Job,
+    trigger: BaseTrigger,
+    **options: object,
+) -> None:
+    if name in LATE_RUN_JOBS:
+        options["misfire_grace_time"] = LATE_RUN_GRACE_SEC
+    scheduler.add_job(guard_job(name, context.alerts, job), trigger, id=name, name=name, **options)
 
 
 def guard_job(name: str, alerter: Alerter, job: Job) -> Callable[[], Awaitable[None]]:

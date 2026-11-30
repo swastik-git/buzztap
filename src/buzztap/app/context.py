@@ -5,6 +5,7 @@ from datetime import timedelta
 
 import httpx
 
+from buzztap.app.pipeline import Pipeline, build_pipeline
 from buzztap.clients.http import make_client
 from buzztap.clients.kuma import KumaClient
 from buzztap.clients.telegram import TelegramClient
@@ -37,6 +38,7 @@ class AppContext:
     llm: LLMClient
     collector: CollectorService
     expiry: ExpiryJob
+    pipeline: Pipeline
 
     async def close(self) -> None:
         """Release connections."""
@@ -76,4 +78,5 @@ def build_context(settings: Settings, database: Database, sources: SourcesHolder
         llm=llm,
         collector=build_collector(settings, database, sources, http),
         expiry=ExpiryJob(SqliteNewsStore(database), timedelta(hours=settings.EXPIRE_HOURS)),
+        pipeline=build_pipeline(settings, database, sources, http, llm),
     )

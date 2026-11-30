@@ -5,10 +5,13 @@ import logging
 import signal
 import sys
 
+from telegram.error import TelegramError
+
 from buzztap.app.context import AppContext
 from buzztap.app.scheduler import build_scheduler
 from buzztap.ops.ports import Alerter
 from buzztap.sources.holder import SourcesHolder
+from buzztap.telegram_bot.bot import start_bot, stop_bot
 
 log = logging.getLogger(__name__)
 
@@ -30,11 +33,27 @@ async def run_app(context: AppContext, stop: asyncio.Event | None = None) -> Non
     scheduler.start()
     log.info("BuzzTap started", extra={"dry_run": context.settings.DRY_RUN})
     try:
+        await _start_news_bot(context)
         await stop.wait()
     finally:
         log.info("BuzzTap stopping")
         scheduler.shutdown(wait=False)
+        if context.pipeline.bot is not None:
+            await stop_bot(context.pipeline.bot)
         await context.close()
+
+
+async def _start_news_bot(context: AppContext) -> None:
+    """Start polling. A Telegram outage must not stop collection and monitoring."""
+    if context.pipeline.bot is None:
+        return
+    try:
+        await start_bot(context.pipeline.bot)
+    except TelegramError as exc:
+        log.error("news bot did not start", exc_info=True)
+        await context.alerts.alert(
+            "bot_start_failed", f"the news bot did not start: {type(exc).__name__}"
+        )
 
 
 async def reload_sources(sources: SourcesHolder, alerter: Alerter) -> None:

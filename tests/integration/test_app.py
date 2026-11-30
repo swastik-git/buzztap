@@ -1,13 +1,14 @@
 import asyncio
 import logging
 
+import httpx
 import respx
 
 from buzztap.app.context import build_context
 from buzztap.app.runtime import reload_sources, run_app
 from buzztap.app.scheduler import build_scheduler, guard_job
 from buzztap.sources.holder import SourcesHolder
-from tests.factories import KUMA, OPS_TOKEN, SOURCES_PATH
+from tests.factories import KUMA, OPS_TOKEN, SOURCES_PATH, make_settings
 
 SEND = f"https://api.telegram.org/bot{OPS_TOKEN}/sendMessage"
 PUSH = f"{KUMA}/api/push/alive123"
@@ -39,10 +40,13 @@ def test_jobs_follow_the_build_plan_schedule(settings, database):
     assert scheduled["alive"] == "interval[0:05:00]"
     assert scheduled["collect"] == "cron[minute='5']"
     assert scheduled["expire"] == "cron[minute='40']"
+    assert scheduled["evaluate"] == "cron[hour='*/2', minute='15']"
 
 
 @respx.mock
-def test_app_beats_at_startup_and_stops_cleanly(settings, database):
+def test_app_beats_at_startup_and_stops_cleanly(tmp_path, database):
+    # No news bot token: this test is about the scheduler.
+    settings = make_settings(tmp_path, TG_NEWS_BOT_TOKEN="")
     route = respx.get(url__startswith=PUSH).respond(200, json={"ok": True})
 
     async def go():
@@ -57,8 +61,29 @@ def test_app_beats_at_startup_and_stops_cleanly(settings, database):
         return context
 
     context = asyncio.run(go())
+    assert context.pipeline.bot is None
     assert settings.alive_file.exists()
     assert context.http.is_closed
+
+
+@respx.mock
+def test_a_telegram_outage_does_not_stop_the_app(settings, database):
+    heartbeat = respx.get(url__startswith=PUSH).respond(200, json={"ok": True})
+    respx.post(url__regex=r".*/getMe").mock(side_effect=httpx.ConnectError("down"))
+    alert = respx.post(SEND).respond(200, json={"ok": True})
+
+    async def go():
+        context = build_context(settings, database, loaded_sources())
+        stop = asyncio.Event()
+        app = asyncio.create_task(run_app(context, stop))
+        async with asyncio.timeout(20):
+            while not (alert.called and heartbeat.called):  # noqa: ASYNC110
+                await asyncio.sleep(0.05)
+        stop.set()
+        await app
+
+    asyncio.run(go())
+    assert b"news bot did not start" in alert.calls[0].request.content
 
 
 @respx.mock
