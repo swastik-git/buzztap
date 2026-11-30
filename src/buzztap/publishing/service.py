@@ -17,7 +17,7 @@ log = logging.getLogger(__name__)
 
 NOT_OPEN = "That draft was already handled."
 DRY_RUN_REPLY = "DRY_RUN is on: nothing was published. Set DRY_RUN=false to post."
-NOT_CONFIGURED = "Instagram is not configured: set IG_USER_ID and IG_ACCESS_TOKEN."
+NOT_CONFIGURED = "Instagram is disabled: set IG_USER_ID and IG_ACCESS_TOKEN in .env, then restart."
 NO_CARD_URL = "The card is not online. Check the Hostinger settings, then tap Regenerate."
 QUOTA_USED = "Instagram's daily publishing limit is used up. Try again later."
 

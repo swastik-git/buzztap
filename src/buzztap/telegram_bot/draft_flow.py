@@ -71,7 +71,7 @@ class FlowDeps:
     notes: DraftNotes
     sender: ChatSender
     chat_id: str
-    dry_run: bool
+    note: str = ""  # why posting is off, shown under each preview
 
 
 class DraftFlow:
@@ -132,7 +132,7 @@ class DraftFlow:
 
     async def _show(self, draft: Draft) -> None:
         sent = await send_preview(
-            self._deps.sender, self._deps.chat_id, draft, dry_run=self._deps.dry_run
+            self._deps.sender, self._deps.chat_id, draft, note=self._deps.note
         )
         if not sent:
             log.warning("preview not delivered", extra={"draft_id": draft.id})

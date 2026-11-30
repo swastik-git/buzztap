@@ -2,11 +2,14 @@ import asyncio
 import logging
 
 import httpx
+import pytest
 import respx
 
 from buzztap.app.context import build_context
+from buzztap.app.parts import Parts
 from buzztap.app.runtime import reload_sources, run_app
 from buzztap.app.scheduler import build_scheduler, guard_job
+from buzztap.app.studio import build_drafter
 from buzztap.sources.holder import SourcesHolder
 from tests.factories import KUMA, OPS_TOKEN, SOURCES_PATH, make_settings
 
@@ -117,3 +120,24 @@ def test_bad_reload_alerts_and_keeps_old_config(tmp_path, settings, database):
 
     result = with_context(settings, database, break_and_reload, loaded_sources(path))
     assert result == 25 and route.call_count == 1
+
+
+@pytest.mark.parametrize(("host", "uploads"), [("", False), ("ftp.example.com", True)])
+def test_cards_are_uploaded_only_when_hostinger_is_set(tmp_path, database, host, uploads):
+    settings = make_settings(
+        tmp_path,
+        DRY_RUN=False,
+        HOSTINGER_FTP_HOST=host,
+        HOSTINGER_FTP_USER="u",
+        HOSTINGER_FTP_PASS="p",
+        MEDIA_BASE_URL="https://media.example.com/buzztap",
+    )
+
+    async def studio(context):
+        parts = Parts(
+            settings, database, context.sources, context.http, context.llm, context.alerts
+        )
+        return build_drafter(parts)
+
+    drafter = with_context(settings, database, studio)
+    assert (drafter._studio.uploader is not None) is uploads

@@ -17,6 +17,10 @@ EDIT_X = "ex"
 REJECT = "rj"
 X_INTENT_URL = "https://twitter.com/intent/tweet"
 DRY_RUN_NOTE = "DRY_RUN is on: nothing will be uploaded or published."
+DISABLED_NOTE = (
+    "Instagram posting is disabled until the Instagram and Hostinger values are in .env. "
+    "The X link works."
+)
 
 
 class PreviewSender(Protocol):
@@ -37,7 +41,14 @@ def caption_of(draft: Draft) -> str:
     return f"{draft.copy.ig_caption}\n\n{tags}".strip()
 
 
-def preview_text(draft: Draft, *, caption_shown: bool, dry_run: bool) -> str:
+def mode_note(*, dry_run: bool, enabled: bool) -> str:
+    """Why Instagram posting is off, or an empty string when it is on."""
+    if dry_run:
+        return DRY_RUN_NOTE
+    return "" if enabled else DISABLED_NOTE
+
+
+def preview_text(draft: Draft, *, caption_shown: bool, note: str = "") -> str:
     """The message under the card: warnings, texts and notes."""
     copy = draft.copy
     parts = [f"<b>Draft #{draft.id}</b> · written by {html.escape(draft.model_used)}"]
@@ -45,8 +56,8 @@ def preview_text(draft: Draft, *, caption_shown: bool, dry_run: bool) -> str:
     if not caption_shown:
         parts.append(f"<b>Instagram</b>\n{html.escape(caption_of(draft))}")
     parts.append(f"<b>X</b> ({len(copy.x_text)} characters)\n{html.escape(copy.x_text)}")
-    if dry_run:
-        parts.append(f"<i>{DRY_RUN_NOTE}</i>")
+    if note:
+        parts.append(f"<i>{note}</i>")
     return "\n\n".join(parts)
 
 
@@ -74,7 +85,9 @@ def preview_keyboard(draft: Draft) -> Keyboard:
     }
 
 
-async def send_preview(sender: PreviewSender, chat_id: str, draft: Draft, *, dry_run: bool) -> bool:
+async def send_preview(
+    sender: PreviewSender, chat_id: str, draft: Draft, *, note: str = ""
+) -> bool:
     """Send the card, then the texts with buttons.
 
     Returns:
@@ -88,6 +101,6 @@ async def send_preview(sender: PreviewSender, chat_id: str, draft: Draft, *, dry
         shown = await sender.send_photo(chat_id, Path(draft.card_path), photo_caption)
     return await sender.send_html(
         chat_id,
-        preview_text(draft, caption_shown=shown and fits, dry_run=dry_run),
+        preview_text(draft, caption_shown=shown and fits, note=note),
         preview_keyboard(draft),
     )

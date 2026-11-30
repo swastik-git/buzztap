@@ -22,13 +22,14 @@ from buzztap.telegram_bot.bot import BotApp, build_bot
 from buzztap.telegram_bot.callbacks import Callbacks
 from buzztap.telegram_bot.commands import CommandDeps, Commands
 from buzztap.telegram_bot.draft_flow import DraftFlow, FlowDeps
+from buzztap.telegram_bot.preview import mode_note
 from buzztap.telegram_bot.publish_flow import PublishFlow
 
 log = logging.getLogger(__name__)
 
 
 def build_drafter(parts: Parts) -> Drafter:
-    """Assemble the drafter. In dry-run mode nothing is uploaded."""
+    """Assemble the drafter. Nothing is uploaded in dry-run mode or while Hostinger is unset."""
     settings, sources = parts.settings, parts.sources
     writer = CopyWriter(
         ArticleClient(parts.http),
@@ -44,7 +45,7 @@ def build_drafter(parts: Parts) -> Drafter:
         Brand(settings.BRAND_BG, settings.BRAND_ACCENT, settings.BRAND_TEXT, settings.IG_HANDLE),
     )
     uploader = None
-    if not settings.DRY_RUN:
+    if not settings.DRY_RUN and settings.hostinger_enabled:
         uploader = MediaUploader(
             FtpTarget.from_settings(settings), settings.MEDIA_BASE_URL, parts.http
         )
@@ -81,7 +82,10 @@ def build_news_bot(
             notes=SqliteDraftStore(database),
             sender=sender,
             chat_id=chat,
-            dry_run=settings.DRY_RUN,
+            note=mode_note(
+                dry_run=settings.DRY_RUN,
+                enabled=settings.instagram_enabled and settings.hostinger_enabled,
+            ),
         )
     )
     publishing = PublishFlow(publisher, sender, chat)

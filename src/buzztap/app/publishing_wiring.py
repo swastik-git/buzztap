@@ -29,7 +29,7 @@ def build_publishing(parts: Parts, hook: PostHook | None = None) -> Publishing:
         return current_token(parts.database, settings.IG_ACCESS_TOKEN.get_secret_value())
 
     instagram = InstagramClient(parts.http, settings.IG_API_VERSION, settings.IG_USER_ID, token)
-    configured = bool(settings.IG_USER_ID and token())
+    configured = settings.instagram_enabled
     cooldown = timedelta(hours=settings.COOLDOWN_H)
     posts = SqlitePostStore(parts.database)
     finisher = ContainerFinisher(posts, instagram, parts.alerts, cooldown, hook=hook)

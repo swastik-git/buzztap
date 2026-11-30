@@ -2,6 +2,7 @@
 
 import pytest
 
+from buzztap.telegram_bot.preview import DISABLED_NOTE, DRY_RUN_NOTE, mode_note
 from tests.factories import make_settings
 
 HOSTINGER = {
@@ -34,3 +35,9 @@ def test_enabled_once_complete(tmp_path):
 def test_partial_or_example_values_stay_disabled(tmp_path, name, value):
     settings = make_settings(tmp_path, **{**HOSTINGER, name: value})
     assert settings.hostinger_missing == [name]
+
+
+def test_preview_note_says_why_posting_is_off():
+    assert mode_note(dry_run=True, enabled=True) == DRY_RUN_NOTE
+    assert mode_note(dry_run=False, enabled=False) == DISABLED_NOTE
+    assert mode_note(dry_run=False, enabled=True) == ""

@@ -31,7 +31,14 @@ async def run_app(context: AppContext, stop: asyncio.Event | None = None) -> Non
     _install_signal_handlers(context, stop, pending)
     scheduler = build_scheduler(context)
     scheduler.start()
-    log.info("BuzzTap started", extra={"dry_run": context.settings.DRY_RUN})
+    log.info(
+        "BuzzTap started",
+        extra={
+            "dry_run": context.settings.DRY_RUN,
+            "instagram_enabled": context.settings.instagram_enabled,
+            "hostinger_enabled": context.settings.hostinger_enabled,
+        },
+    )
     try:
         # Settle any post interrupted by the last stop before taking new taps.
         await guard_job("recover", context.alerts, context.pipeline.publishing.publisher.recover)()

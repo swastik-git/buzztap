@@ -6,7 +6,7 @@ from dataclasses import replace
 from buzztap.domain.drafting import Draft, DraftStatus, EditField, PostCopy
 from buzztap.drafting.service import DraftError
 from buzztap.telegram_bot.draft_flow import DraftFlow, FlowDeps
-from buzztap.telegram_bot.preview import preview_keyboard, preview_text, send_preview
+from buzztap.telegram_bot.preview import DRY_RUN_NOTE, preview_keyboard, preview_text, send_preview
 
 COPY = PostCopy("X <text> & more", "Caption", ("#AI",), "Title", "Sub", "Alt")
 DRAFT = Draft(3, 1, COPY, "card.jpg", "", "model-a", DraftStatus.READY, ("Check <this>",))
@@ -76,7 +76,7 @@ def flow(drafter=None, notes=None, sender=None):
 
 
 def test_preview_text_and_buttons():
-    text = preview_text(DRAFT, caption_shown=False, dry_run=True)
+    text = preview_text(DRAFT, caption_shown=False, note=DRY_RUN_NOTE)
     assert "Draft #3" in text and "⚠️ Check &lt;this&gt;" in text
     assert "X &lt;text&gt; &amp; more" in text and "(15 characters)" in text
     assert "DRY_RUN is on" in text and "Caption\n\n#AI" in text
@@ -88,7 +88,7 @@ def test_preview_text_and_buttons():
 
 def test_short_caption_goes_under_the_card():
     sender = FakeSender()
-    asyncio.run(send_preview(sender, "42", DRAFT, dry_run=False))
+    asyncio.run(send_preview(sender, "42", DRAFT))
     assert sender.photos == ["Caption\n\n#AI"]
     assert "Instagram" not in sender.html[0][0] and "DRY_RUN" not in sender.html[0][0]
 
@@ -96,10 +96,10 @@ def test_short_caption_goes_under_the_card():
 def test_long_caption_and_failed_photo_move_into_the_text():
     long = replace(DRAFT, copy=replace(COPY, ig_caption="c" * 1100))
     sender = FakeSender()
-    asyncio.run(send_preview(sender, "42", long, dry_run=False))
+    asyncio.run(send_preview(sender, "42", long))
     assert sender.photos == ["Title"] and "<b>Instagram</b>" in sender.html[0][0]
     sender = FakeSender(photo_ok=False)
-    asyncio.run(send_preview(sender, "42", DRAFT, dry_run=False))
+    asyncio.run(send_preview(sender, "42", DRAFT))
     assert "<b>Instagram</b>" in sender.html[0][0]
 
 
