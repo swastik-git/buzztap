@@ -8,7 +8,7 @@ Dependencies point downwards; a test fails on any import cycle.
 cli                              arguments and exit codes
 app, doctor                      composition: build concrete objects and inject them
 collector, evaluator, digest,    workflows, written against interfaces (ports.py)
-drafting, telegram_bot, llm, ops
+drafting, publishing, telegram_bot, llm, ops
 scoring                          pure rules: filters, scores, similarity
 clients, storage                 adapters: HTTP, Telegram, Kuma, FTPS, models, SQLite
 config, sources, domain, common  settings, sources.yaml, shared data, helpers
@@ -54,6 +54,11 @@ where concrete implementations are chosen.
 | A `drafting` section added to `sources.yaml` | Output budget and template hashtags |
 | A new draft supersedes the previous ready one | So only one preview can be approved |
 | Hindi text shaping needs `libfribidi` | In the Docker image; Windows previews show some vowel marks out of place |
+| Publishing keeps the draft locked when Instagram's answer is unknown | Reopening could post twice; recovery asks Instagram about the saved container |
+| Recovery runs at startup and hourly at `:50` | The spec asks to check the container after a restart |
+| A database index allows one live post per draft and platform | A second guard against double posting |
+| `X_MODE=api` is not implemented | The spec asks for a stub only; the API is paid |
+| Instagram calls are never retried automatically | A repeated publish could post twice |
 
 ## Open points
 

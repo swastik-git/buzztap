@@ -3,8 +3,8 @@
 The most useful AI tools and automation news, ranked by AI, approved on Telegram, posted to
 Instagram and X. Nothing is published without an Approve tap.
 
-**Status:** Phase 3 is built: tap ✍️ on a digest story to get a post draft with an image
-card, then edit, regenerate or reject it. Publishing arrives in Phase 4.
+**Status:** Phase 4 is built: draft, review and publish from Telegram. Instagram posts
+only when `DRY_RUN=false` and the Instagram and Hostinger settings are filled in.
 
 ## Architecture
 
@@ -18,8 +18,8 @@ card, then edit, regenerate or reject it. Publishing arrives in Phase 4.
                                         v                            v
                           llm: Groq -> OpenRouter free       Hostinger, Instagram
 
- Built now: collector, scoring, evaluator, digest, News bot, drafting, app, storage,
-            ops (Kuma, alerts), llm, doctor, sources loader, settings, logging
+ Built now: collector, scoring, evaluator, digest, News bot, drafting, publishing, app,
+            storage, ops (Kuma, alerts), llm, doctor, sources loader, settings, logging
 ```
 
 One Python process in one container (512 MB, half a CPU).
@@ -71,6 +71,13 @@ Run only one copy of the app per bot.
 Posts are in English; only a story that is itself in Hindi gets a Hindi post. Use the
 buttons to regenerate, edit (reply to the prompt) or reject. With `DRY_RUN=true` nothing is
 uploaded.
+
+**Publishing:** ✅ posts to Instagram exactly once, even if tapped twice. For X, open the
+share link, post, then tap ✔ so the topic cools down. If Instagram does not confirm, the
+app checks again every hour and after a restart; do not post by hand meanwhile.
+
+To go live: fill `IG_USER_ID`, `IG_ACCESS_TOKEN`, `HOSTINGER_FTP_*` and `MEDIA_BASE_URL`,
+run `doctor`, then set `DRY_RUN=false` and restart.
 
 **Quality gate:** run digests for 7 days and tap 👍 or 👎 on each pick. `/stats` shows the
 👍 share; the plan wants at least 50% before relying on drafts.

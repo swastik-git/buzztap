@@ -6,6 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-30
+
+Phase 4: publishing.
+
+### Added
+
+- Instagram publishing: quota check, container, status polling, publish and permalink.
+- Exactly-once safety: draft lock, one live post per draft, saved container, recovery at
+  startup and hourly.
+- X share link with "I posted on X", and a 24-hour cooldown after any post.
+- Weekly Instagram token refresh with warnings before expiry.
+- Migration `005_publish.sql`; `pytest-xdist` for faster tests.
+
 ## [0.4.0] - 2026-11-30
 
 Phase 3: drafting and preview.

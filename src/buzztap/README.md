@@ -10,6 +10,7 @@
 | `digest/` | Choosing and sending the digest |
 | `telegram_bot/` | News bot commands, buttons and draft previews |
 | `drafting/` | Post text and image card |
+| `publishing/` | Instagram and X publishing |
 | `domain/` | Data shared between layers |
 | `doctor/` | Setup checks |
 | `llm/` | Model chain, JSON replies, quota |
@@ -20,4 +21,4 @@
 | `config/` | Settings from `.env` |
 | `common/` | Time, logging, redaction |
 
-Phase 4 adds `publishing/`. See [../../docs/architecture.md](../../docs/architecture.md).
+Phase 5 adds `maintenance/`. See [../../docs/architecture.md](../../docs/architecture.md).
