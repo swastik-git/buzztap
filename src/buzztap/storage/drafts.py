@@ -107,8 +107,8 @@ class SqliteDraftStore:
             return False
         self._db.conn.execute(
             "UPDATE news SET status = ?, status_changed_at = ? "
-            "WHERE id = (SELECT news_id FROM drafts WHERE id = ?)",
-            (NewsStatus.REJECTED, to_iso(now), draft_id),
+            "WHERE id = (SELECT news_id FROM drafts WHERE id = ?) AND status != ?",
+            (NewsStatus.REJECTED, to_iso(now), draft_id, NewsStatus.POSTED),
         )
         return True
 

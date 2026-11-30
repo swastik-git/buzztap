@@ -34,3 +34,12 @@ def test_edit_notes(database):
     assert store.pending_edit(5) == ""
     store.remember_edit(5, "3:ig")
     assert store.pending_edit(5) == "3:ig"
+
+
+def test_rejecting_keeps_a_posted_story(database, clock):
+    news_id = add_story(database, clock, "A story")
+    store = SqliteDraftStore(database, clock)
+    draft = store.create(new_draft(news_id))
+    database.conn.execute("UPDATE news SET status = 'POSTED' WHERE id = ?", (news_id,))
+    assert store.reject(draft.id, clock())
+    assert status_of(database, news_id) == "POSTED"
