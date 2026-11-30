@@ -13,4 +13,5 @@ SQLite (WAL mode). Other layers depend on small interfaces, not on these classes
 | `evaluations.py`, `digests.py`, `control.py` | AI verdicts, digests and votes, owner switches |
 | `drafts.py` | Drafts and pending edits |
 | `posts.py` | Posts and the publishing lock |
+| `maintenance.py` | Upkeep queries and the database backup |
 | `migrations/` | Never edit an applied file; add the next number |
