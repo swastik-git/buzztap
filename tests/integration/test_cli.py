@@ -105,6 +105,12 @@ def test_collect_rejects_a_broken_sources_file(tmp_path, monkeypatch, capsys):
     assert main(["collect", "--once"]) == 2
 
 
+def test_backup_writes_a_copy(tmp_path, capsys):
+    assert main(["backup"]) == 0
+    assert "Backup written" in capsys.readouterr().out
+    assert list((tmp_path / "data" / "backups").glob("buzztap-*.db"))
+
+
 def test_evaluate_with_nothing_to_judge(capsys):
     assert main(["evaluate", "--once"]) == 0
     assert "No new story" in capsys.readouterr().out

@@ -44,6 +44,7 @@ def _dispatch(args: argparse.Namespace, settings: Settings) -> int:
         "evaluate": lambda: commands.evaluate(settings),
         "digest": lambda: commands.digest(settings, force=args.force),
         "doctor": lambda: _doctor(args, settings),
+        "backup": lambda: commands.backup(settings),
     }
     return handlers[args.command]()
 

@@ -25,6 +25,7 @@ def build_parser() -> argparse.ArgumentParser:
     digest = commands.add_parser("digest", help="send a digest to Telegram now")
     digest.add_argument("--once", action="store_true", help="one run, then exit (the default)")
     digest.add_argument("--force", action="store_true", help="ignore pause and quiet hours")
+    commands.add_parser("backup", help="write a dated copy of the database now")
     return parser
 
 

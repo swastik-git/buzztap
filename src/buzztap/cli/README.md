@@ -1,7 +1,7 @@
 # cli
 
 `python -m buzztap <command>`: `run`, `doctor`, `validate-sources`, `collect`,
-`feeds-report`, `evaluate`, `digest`.
+`feeds-report`, `evaluate`, `digest`, `backup`.
 
 | File | Holds |
 |---|---|

@@ -9,16 +9,19 @@ from pathlib import Path
 
 from buzztap.app.context import AppContext, build_alerts, build_context
 from buzztap.app.runtime import run_app
+from buzztap.app.upkeep_wiring import BACKUP_FOLDER
 from buzztap.clients.http import make_client
 from buzztap.collector.report import format_feed_report, format_run
 from buzztap.common.clock import utc_now
 from buzztap.common.logging import configure_logging
 from buzztap.config import Settings
 from buzztap.digest.service import DigestOutcome
+from buzztap.maintenance.backup import Backup
 from buzztap.sources.holder import SourcesHolder
 from buzztap.sources.loader import SourcesError, load_sources, summarise
 from buzztap.storage.database import Database
 from buzztap.storage.feed_stats import SqliteFeedStatsStore
+from buzztap.storage.maintenance import SqliteMaintenanceStore
 
 log = logging.getLogger(__name__)
 
@@ -116,6 +119,17 @@ def digest(settings: Settings, *, force: bool = False) -> int:
         return EXIT_FAILED if report.outcome is DigestOutcome.FAILED else EXIT_OK
 
     return _run_once(settings, action)
+
+
+def backup(settings: Settings) -> int:
+    """Write a database backup and print its path."""
+    database = Database(settings.DB_PATH)
+    database.migrate()
+    folder = settings.DB_PATH.parent / BACKUP_FOLDER
+    path = Backup(SqliteMaintenanceStore(database), folder).run()
+    database.close()
+    print(f"Backup written: {path}")
+    return EXIT_OK
 
 
 def _run_once(settings: Settings, action: Callable[[AppContext], Awaitable[int]]) -> int:
