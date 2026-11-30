@@ -5,17 +5,15 @@ import ftplib
 
 import httpx
 
-from buzztap.doctor.deps import DoctorDeps, missing_settings
-from buzztap.doctor.results import CheckResult, fail, ok, warn
-
-REQUIRED = ("HOSTINGER_FTP_HOST", "HOSTINGER_FTP_USER", "HOSTINGER_FTP_PASS", "MEDIA_BASE_URL")
+from buzztap.doctor.deps import DoctorDeps
+from buzztap.doctor.results import CheckResult, disabled, fail, ok, warn
 
 
 async def check_media(deps: DoctorDeps) -> list[CheckResult]:
     """Log in over FTPS, then confirm the media host answers."""
     name = "hostinger ftp"
-    if missing := missing_settings(name, deps.settings, *REQUIRED):
-        return [missing]
+    if not deps.settings.hostinger_enabled:
+        return [disabled(name, deps.settings.hostinger_missing)]
     write = deps.options.ftp_write
     if write and deps.settings.DRY_RUN:
         return [fail(name, "--ftp-write is refused while DRY_RUN=true")]

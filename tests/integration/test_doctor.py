@@ -76,12 +76,21 @@ def test_all_checks_pass_with_skips(full, capsys):
     assert len(pushes) == 1  # only Alive is ever pushed
 
 
-def test_missing_credentials_fail(full, capsys):
+def test_unset_optional_services_are_disabled_not_failed(full, capsys):
     with respx.mock(assert_all_called=False) as router:
         mock_services(router, full)
-        assert run(full, Options()) == 1
+        assert run(full, Options()) == 0
     out = capsys.readouterr().out
-    assert "IG_USER_ID" in out and "HOSTINGER_FTP_HOST" in out
+    assert "disabled; to enable set IG_USER_ID, IG_ACCESS_TOKEN" in out
+    assert "disabled; to enable set HOSTINGER_FTP_HOST" in out
+
+
+def test_missing_credentials_fail(tmp_path, capsys):
+    settings = make_settings(tmp_path, GROQ_API_KEY="")
+    with respx.mock(assert_all_called=False) as router:
+        mock_services(router, settings)
+        assert run(settings) == 1
+    assert "not set: GROQ_API_KEY" in capsys.readouterr().out
 
 
 def test_rotated_model_fails_and_secrets_never_print(full, capsys):

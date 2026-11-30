@@ -4,7 +4,7 @@ import httpx
 from pydantic import BaseModel
 
 from buzztap.doctor.deps import DoctorDeps
-from buzztap.doctor.results import CheckResult, fail, ok, warn
+from buzztap.doctor.results import CheckResult, disabled, fail, ok, warn
 
 GRAPH_URL = "https://graph.instagram.com"
 # Names of rows in the key-value table, not secrets.
@@ -29,10 +29,10 @@ class _ErrorReply(BaseModel):
 async def check_instagram(deps: DoctorDeps) -> list[CheckResult]:
     """A refreshed token stored in the database wins over the one in `.env`."""
     settings = deps.settings
+    if not settings.instagram_enabled:
+        return [disabled("instagram", settings.instagram_missing)]
     deps.database.migrate()
     token = deps.database.kv_get(TOKEN_KEY) or settings.IG_ACCESS_TOKEN.get_secret_value()
-    if not token or not settings.IG_USER_ID:
-        return [fail("instagram", "not set: IG_USER_ID and/or IG_ACCESS_TOKEN")]
     response = await deps.http.get(
         f"{GRAPH_URL}/{settings.IG_API_VERSION}/me",
         params={"fields": "user_id,username", "access_token": token},

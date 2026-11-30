@@ -42,6 +42,11 @@ def warn(name: str, detail: str) -> CheckResult:
     return CheckResult(name, Status.WARN, detail)
 
 
+def disabled(name: str, missing: list[str]) -> CheckResult:
+    """An optional service that is switched off until its settings are filled in."""
+    return CheckResult(name, Status.SKIP, f"disabled; to enable set {', '.join(missing)}")
+
+
 def has_failures(results: list[CheckResult]) -> bool:
     """True if any check failed."""
     return any(r.status is Status.FAIL for r in results)
