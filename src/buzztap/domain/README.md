@@ -9,3 +9,4 @@ Data passed between layers. Nothing here does I/O or imports another layer.
 | `evaluation.py` | AI candidates, verdicts and digest entries |
 | `control.py` | Owner switches and statistics |
 | `drafting.py` | Draft sources, post text and drafts |
+| `publishing.py` | Posts and results |
