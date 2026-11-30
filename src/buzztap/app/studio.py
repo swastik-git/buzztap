@@ -13,6 +13,7 @@ from buzztap.drafting.card import Brand, CardRenderer
 from buzztap.drafting.service import Drafter, Studio
 from buzztap.drafting.writer import CopyWriter
 from buzztap.llm.client import MAX_CALL_TOKENS
+from buzztap.publishing.service import Publisher
 from buzztap.storage.control import SqliteControlStore
 from buzztap.storage.digests import SqliteDigestStore
 from buzztap.storage.drafts import SqliteDraftStore
@@ -21,6 +22,7 @@ from buzztap.telegram_bot.bot import BotApp, build_bot
 from buzztap.telegram_bot.callbacks import Callbacks
 from buzztap.telegram_bot.commands import CommandDeps, Commands
 from buzztap.telegram_bot.draft_flow import DraftFlow, FlowDeps
+from buzztap.telegram_bot.publish_flow import PublishFlow
 
 log = logging.getLogger(__name__)
 
@@ -50,7 +52,9 @@ def build_drafter(parts: Parts) -> Drafter:
     return Drafter(Studio(store, writer, cards, uploader, parts.alerts))
 
 
-def build_news_bot(parts: Parts, digest: DigestService, drafter: Drafter) -> BotApp | None:
+def build_news_bot(
+    parts: Parts, digest: DigestService, drafter: Drafter, publisher: Publisher
+) -> BotApp | None:
     """The bot needs a token and a numeric chat id; without them the app runs without it."""
     settings, database = parts.settings, parts.database
     token = settings.TG_NEWS_BOT_TOKEN.get_secret_value()
@@ -70,14 +74,16 @@ def build_news_bot(parts: Parts, digest: DigestService, drafter: Drafter) -> Bot
         local_time=local_time,
         quiet_hours=settings.QUIET_HOURS,
     )
+    sender = TelegramClient(parts.http, token)
     flow = DraftFlow(
         FlowDeps(
             drafter=drafter,
             notes=SqliteDraftStore(database),
-            sender=TelegramClient(parts.http, token),
+            sender=sender,
             chat_id=chat,
             dry_run=settings.DRY_RUN,
         )
     )
-    callbacks = Callbacks(SqliteDigestStore(database), flow)
+    publishing = PublishFlow(publisher, sender, chat)
+    callbacks = Callbacks(SqliteDigestStore(database), flow, publishing)
     return build_bot(token, int(chat), Commands(deps), callbacks, flow.apply_edit)

@@ -16,7 +16,6 @@ _ACTIONS = "|".join(
 )
 _DATA_RE = re.compile(rf"^({_ACTIONS}):([1-9]\d{{0,11}})$")
 UNKNOWN_BUTTON = "This button is not recognised."
-PUBLISH_LATER = "Publishing arrives in Phase 4."
 
 Followup = Callable[[], Coroutine[Any, Any, None]]
 
@@ -49,14 +48,34 @@ class DraftActions(Protocol):
         ...
 
 
+class PublishActions(Protocol):
+    """Slow publishing operations."""
+
+    async def approve(self, draft_id: int) -> None:
+        """Publish to Instagram."""
+        ...
+
+    async def posted_on_x(self, draft_id: int) -> None:
+        """Record an X post."""
+        ...
+
+
 class Callbacks:
     """Turns a button tap into a stored decision or background work."""
 
-    def __init__(self, store: ButtonStore, drafts: DraftActions, clock: Clock = utc_now) -> None:
-        """`store` records votes and rejections; `drafts` does the slow work."""
+    def __init__(
+        self,
+        store: ButtonStore,
+        drafts: DraftActions,
+        publishing: PublishActions,
+        clock: Clock = utc_now,
+    ) -> None:
+        """`store` records votes and rejections; the others do the slow work."""
         self._store = store
         self._clock = clock
-        self._drafting: dict[str, tuple[str, Callable[[int], Followup]]] = {
+        self._background: dict[str, tuple[str, Callable[[int], Followup]]] = {
+            APPROVE: ("Publishing…", lambda n: lambda: publishing.approve(n)),
+            POSTED_ON_X: ("Recording…", lambda n: lambda: publishing.posted_on_x(n)),
             DRAFT: ("Drafting…", lambda n: lambda: drafts.draft(n)),
             REGENERATE: ("Writing again…", lambda n: lambda: drafts.regenerate(n)),
             REJECT: ("Rejecting…", lambda n: lambda: drafts.reject(n)),
@@ -80,11 +99,9 @@ class Callbacks:
         if not match:
             return Reaction(UNKNOWN_BUTTON)
         action, target = match.group(1), int(match.group(2))
-        if action in self._drafting:
-            text, make = self._drafting[action]
+        if action in self._background:
+            text, make = self._background[action]
             return Reaction(text, make(target))
-        if action in (APPROVE, POSTED_ON_X):
-            return Reaction(PUBLISH_LATER)
         if action == SKIP_ALL:
             count = self._store.reject_digest(target, self._clock())
             return Reaction(f"Skipped {count} stories." if count else "Nothing left to skip.")

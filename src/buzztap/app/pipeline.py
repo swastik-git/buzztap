@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 
 from buzztap.app.parts import Parts
+from buzztap.app.publishing_wiring import Publishing, build_publishing
 from buzztap.app.studio import build_drafter, build_news_bot
 from buzztap.clients.kuma import KumaClient
 from buzztap.clients.telegram import TelegramClient
@@ -24,6 +25,7 @@ class Pipeline:
     evaluator: Evaluator
     digest: DigestService
     bot: BotApp | None
+    publishing: Publishing
 
     async def evaluate_and_digest(self) -> None:
         """The two-hourly job. Older evaluated stories are sent even if this evaluation fails."""
@@ -42,8 +44,9 @@ def build_pipeline(parts: Parts) -> Pipeline:
         max_call_tokens=MAX_CALL_TOKENS,
     )
     digest = _build_digest(parts)
-    bot = build_news_bot(parts, digest, build_drafter(parts))
-    return Pipeline(evaluator, digest, bot)
+    publishing = build_publishing(parts)
+    bot = build_news_bot(parts, digest, build_drafter(parts), publishing.publisher)
+    return Pipeline(evaluator, digest, bot, publishing)
 
 
 def _build_digest(parts: Parts) -> DigestService:

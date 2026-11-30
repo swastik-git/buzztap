@@ -9,7 +9,7 @@ from buzztap.sources.holder import SourcesHolder
 from buzztap.storage.control import SqliteControlStore
 from buzztap.storage.digests import SqliteDigestStore
 from buzztap.storage.feed_stats import SqliteFeedStatsStore
-from buzztap.telegram_bot.callbacks import PUBLISH_LATER, UNKNOWN_BUTTON, Callbacks
+from buzztap.telegram_bot.callbacks import UNKNOWN_BUTTON, Callbacks
 from buzztap.telegram_bot.commands import CommandDeps, Commands
 from tests.factories import SOURCES_PATH
 from tests.news_factory import add_story, status_of
@@ -54,6 +54,12 @@ class FakeDrafts:
     async def ask_edit(self, draft_id, field):
         self.calls.append(("edit", draft_id, field.value))
 
+    async def approve(self, draft_id):
+        self.calls.append(("approve", draft_id))
+
+    async def posted_on_x(self, draft_id):
+        self.calls.append(("x", draft_id))
+
 
 @pytest.fixture
 def drafts():
@@ -62,7 +68,7 @@ def drafts():
 
 @pytest.fixture
 def buttons(database, clock, drafts):
-    return Callbacks(SqliteDigestStore(database), drafts, clock)
+    return Callbacks(SqliteDigestStore(database), drafts, drafts, clock)
 
 
 def shortlisted(database, clock, title):
@@ -147,6 +153,8 @@ def test_skip_all_rejects_the_digest(buttons, database, clock):
         ("rj:7", ("reject", 7)),
         ("ei:8", ("edit", 8, "ig")),
         ("ex:9", ("edit", 9, "x")),
+        ("ap:3", ("approve", 3)),
+        ("xp:4", ("x", 4)),
     ],
 )
 def test_draft_buttons_run_in_the_background(buttons, drafts, data, call):
@@ -154,12 +162,6 @@ def test_draft_buttons_run_in_the_background(buttons, drafts, data, call):
     assert reaction.text and drafts.calls == []
     asyncio.run(reaction.followup())
     assert drafts.calls == [call]
-
-
-@pytest.mark.parametrize("data", ["ap:1", "xp:1"])
-def test_publishing_buttons_wait_for_phase_4(buttons, data):
-    reaction = buttons.handle(data)
-    assert reaction.text == PUBLISH_LATER and reaction.followup is None
 
 
 @pytest.mark.parametrize(
