@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- Instagram and Hostinger stay disabled until their settings are complete: no upload is
+  attempted, previews say why posting is off, and `doctor` lists what is missing.
+
 ## [0.5.0] - 2026-11-30
 
 Phase 4: publishing.

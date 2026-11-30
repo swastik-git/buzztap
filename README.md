@@ -76,8 +76,9 @@ uploaded.
 share link, post, then tap ✔ so the topic cools down. If Instagram does not confirm, the
 app checks again every hour and after a restart; do not post by hand meanwhile.
 
-To go live: fill `IG_USER_ID`, `IG_ACCESS_TOKEN`, `HOSTINGER_FTP_*` and `MEDIA_BASE_URL`,
-run `doctor`, then set `DRY_RUN=false` and restart.
+Instagram and Hostinger are optional and stay disabled while their values are empty. To go
+live: fill `IG_USER_ID`, `IG_ACCESS_TOKEN`, `HOSTINGER_FTP_*` and `MEDIA_BASE_URL` with
+`DRY_RUN=false`, restart, and run `doctor`.
 
 **Quality gate:** run digests for 7 days and tap 👍 or 👎 on each pick. `/stats` shows the
 👍 share; the plan wants at least 50% before relying on drafts.

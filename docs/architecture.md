@@ -59,6 +59,7 @@ where concrete implementations are chosen.
 | A database index allows one live post per draft and platform | A second guard against double posting |
 | `X_MODE=api` is not implemented | The spec asks for a stub only; the API is paid |
 | Instagram calls are never retried automatically | A repeated publish could post twice |
+| Instagram and Hostinger switch on when their settings are complete | Chosen by the owner: built now, used later |
 
 ## Open points
 
