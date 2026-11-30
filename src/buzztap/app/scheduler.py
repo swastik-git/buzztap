@@ -23,6 +23,9 @@ LATE_RUN_JOBS = ("collect", "evaluate")
 LATE_RUN_GRACE_SEC = 600
 EXPIRE_MINUTE = 40
 EVALUATE_MINUTE = 15
+RECOVER_MINUTE = 50
+# Weekly Instagram token refresh (build plan Section 13).
+TOKEN_REFRESH = {"day_of_week": "sun", "hour": 3, "minute": 10}
 Job = Callable[[], Awaitable[object]]
 
 
@@ -47,7 +50,7 @@ def build_scheduler(context: AppContext) -> AsyncIOScheduler:
     )
     for name, job, trigger in _timed_jobs(context):
         _add_job(scheduler, context, name, job, trigger)
-    # Later phases add the Instagram token refresh, card cleanup and the health line.
+    # Phase 5 adds card cleanup, backups, the health line and the feed review.
     return scheduler
 
 
@@ -61,6 +64,16 @@ def _timed_jobs(context: AppContext) -> list[tuple[str, Job, CronTrigger]]:
             CronTrigger(minute=settings.COLLECT_CRON_MINUTE, timezone=zone),
         ),
         ("expire", context.expiry.run, CronTrigger(minute=EXPIRE_MINUTE, timezone=zone)),
+        (
+            "recover",
+            context.pipeline.publishing.publisher.recover,
+            CronTrigger(minute=RECOVER_MINUTE, timezone=zone),
+        ),
+        (
+            "token",
+            context.pipeline.publishing.tokens.refresh,
+            CronTrigger(timezone=zone, **TOKEN_REFRESH),
+        ),
         (
             "evaluate",
             context.pipeline.evaluate_and_digest,

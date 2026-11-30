@@ -41,6 +41,8 @@ def test_jobs_follow_the_build_plan_schedule(settings, database):
     assert scheduled["collect"] == "cron[minute='5']"
     assert scheduled["expire"] == "cron[minute='40']"
     assert scheduled["evaluate"] == "cron[hour='*/2', minute='15']"
+    assert scheduled["recover"] == "cron[minute='50']"
+    assert scheduled["token"] == "cron[day_of_week='sun', hour='3', minute='10']"
 
 
 @respx.mock

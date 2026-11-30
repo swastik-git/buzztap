@@ -8,7 +8,7 @@ import sys
 from telegram.error import TelegramError
 
 from buzztap.app.context import AppContext
-from buzztap.app.scheduler import build_scheduler
+from buzztap.app.scheduler import build_scheduler, guard_job
 from buzztap.ops.ports import Alerter
 from buzztap.sources.holder import SourcesHolder
 from buzztap.telegram_bot.bot import start_bot, stop_bot
@@ -33,6 +33,8 @@ async def run_app(context: AppContext, stop: asyncio.Event | None = None) -> Non
     scheduler.start()
     log.info("BuzzTap started", extra={"dry_run": context.settings.DRY_RUN})
     try:
+        # Settle any post interrupted by the last stop before taking new taps.
+        await guard_job("recover", context.alerts, context.pipeline.publishing.publisher.recover)()
         await _start_news_bot(context)
         await stop.wait()
     finally:
