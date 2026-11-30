@@ -20,7 +20,7 @@ TABLES = {
     "digest_items",
     "votes",
 }
-MIGRATIONS = ["001_init.sql", "002_feed_state.sql", "003_digests.sql"]
+MIGRATIONS = ["001_init.sql", "002_feed_state.sql", "003_digests.sql", "004_drafts.sql"]
 HOUR = timedelta(hours=1)
 
 
@@ -79,9 +79,9 @@ def test_line_endings_do_not_count_as_an_edit(tmp_path, migrations):
 
 
 def test_failed_migration_rolls_back_completely(tmp_path, migrations):
-    (migrations / "004_bad.sql").write_text("CREATE TABLE half(x);\nNOT SQL;", encoding="utf-8")
+    (migrations / "005_bad.sql").write_text("CREATE TABLE half(x);\nNOT SQL;", encoding="utf-8")
     db = Database(tmp_path / "x.db", migrations)
-    with pytest.raises(MigrationError, match="004_bad"):
+    with pytest.raises(MigrationError, match="005_bad"):
         db.migrate()
     names = {r["name"] for r in db.conn.execute("SELECT name FROM sqlite_master")}
     assert "half" not in names and "news" in names
