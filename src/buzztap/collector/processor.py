@@ -95,9 +95,18 @@ class ItemProcessor:
     def _wanted(self, source: FeedSource, item: FeedItem, language: str) -> bool:
         if language in self._settings.skip_languages:
             return False
+        if source.kind is FeedKind.DIRECT:
+            return self._is_recent(item)
         if source.kind is not FeedKind.TRENDS:
             return True
         return (item.approx_traffic or 0) >= self._settings.min_traffic
+
+    def _is_recent(self, item: FeedItem) -> bool:
+        """True for a dated post inside the age limit of direct feeds."""
+        if item.published_at is None:
+            return False
+        limit = timedelta(hours=self._config.collection.direct_max_age_hours)
+        return self._now - item.published_at <= limit
 
     def _add_blocked(self, facts: CandidateFacts) -> int:
         record = build_record(facts, self._config, NewsStatus.SKIPPED_RISK)

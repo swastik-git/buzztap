@@ -11,6 +11,8 @@ class Collection(StrictModel):
     trends_url: str = Field(pattern=r"^https://.*\{geo\}")
     trends_refresh_minutes: int = Field(gt=0)
     direct_refresh_minutes: int = Field(gt=0)
+    # Publisher feeds list years of posts; only recent ones are news.
+    direct_max_age_hours: int = Field(gt=0)
 
 
 class NicheBase(StrictModel):

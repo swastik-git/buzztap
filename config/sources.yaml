@@ -1080,6 +1080,8 @@ collection:
   trends_url: https://trends.google.com/trending/rss?geo={geo}
   trends_refresh_minutes: 60
   direct_refresh_minutes: 60
+  # Posts in direct feeds older than this (or undated) are ignored.
+  direct_max_age_hours: 72
 # Points behind the rule-based score parts. The build plan names the factors, not the points.
 scoring_rules:
   # Niche score (rule_score): used to rank items before the AI step, not in the final score.
