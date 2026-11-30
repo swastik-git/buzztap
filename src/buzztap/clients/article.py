@@ -52,15 +52,22 @@ class ArticleClient:
 
     async def read(self, url: str) -> str:
         """Return the article's text, or an empty string if it cannot be read safely."""
-        if urlsplit(url).hostname in NOT_ARTICLE_HOSTS:
-            return ""
-        page = await self._download(url)
-        if not page:
-            return ""
-        text = await asyncio.to_thread(trafilatura.extract, page, include_comments=False)
-        return str(text or "").strip()
+        return (await self.read_titled(url))[1]
 
-    async def _download(self, url: str) -> str:
+    async def read_titled(self, url: str) -> tuple[str, str]:
+        """Return the page's own title and article text; empty strings if unreadable."""
+        if urlsplit(url).hostname in NOT_ARTICLE_HOSTS:
+            return "", ""
+        page = await self._download(url, ("html",))
+        if not page:
+            return "", ""
+        return await asyncio.to_thread(_extract, page)
+
+    async def fetch_text(self, url: str) -> str:
+        """Download a public page, feed or sitemap as text, safely and within the limit."""
+        return await self._download(url, ("html", "xml", "text/plain"))
+
+    async def _download(self, url: str, kinds: tuple[str, ...]) -> str:
         for _ in range(MAX_REDIRECTS + 1):
             if not await asyncio.to_thread(is_public_url, url, self._resolve):
                 log.info("article link refused: not a public web address")
@@ -70,17 +77,25 @@ class ArticleClient:
                     if response.is_redirect:
                         url = urljoin(url, response.headers.get("Location", ""))
                         continue
-                    return await _read_html(response)
+                    return await _read_body(response, kinds)
             except (httpx.HTTPError, httpx.InvalidURL) as exc:
                 log.info("article not fetched: %s", type(exc).__name__)
                 return ""
         return ""
 
 
-async def _read_html(response: httpx.Response) -> str:
+def _extract(page: str) -> tuple[str, str]:
+    metadata = trafilatura.extract_metadata(page)
+    title = str(getattr(metadata, "title", "") or "")
+    text = trafilatura.extract(page, include_comments=False)
+    return title.strip(), str(text or "").strip()
+
+
+async def _read_body(response: httpx.Response, kinds: tuple[str, ...]) -> str:
     if response.status_code != httpx.codes.OK:
         return ""
-    if "html" not in response.headers.get("Content-Type", ""):
+    content_type = response.headers.get("Content-Type", "")
+    if not any(kind in content_type for kind in kinds):
         return ""
     body = bytearray()
     async for chunk in response.aiter_bytes():
