@@ -1,0 +1,13 @@
+# telegram_bot
+
+The BuzzTap News bot (long polling, no public port). Only `TELEGRAM_ALLOWED_CHAT_ID` is answered.
+
+| File | Holds |
+|---|---|
+| `bot.py` | python-telegram-bot wiring, start and stop |
+| `commands.py` | `/top /status /stats /feeds /reload /pause /resume /quiet /help` |
+| `callbacks.py` | ✍️ (Phase 3), 👍 👎 votes, 🙈 Skip all |
+| `ports.py` | Interfaces |
+
+Run only one copy of the app per bot: two copies polling one token make Telegram return
+"Conflict".
