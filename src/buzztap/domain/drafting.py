@@ -47,6 +47,14 @@ class DraftSource:
 
 
 @dataclass(frozen=True)
+class Article:
+    """The text of a story and the page it came from; empty when it cannot be read."""
+
+    text: str = ""
+    url: str = ""
+
+
+@dataclass(frozen=True)
 class PostCopy:
     """The words of a post."""
 
@@ -56,6 +64,7 @@ class PostCopy:
     card_title: str
     card_sub: str
     alt_text: str
+    card_points: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -68,6 +77,7 @@ class NewDraft:
     card_url: str
     model_used: str
     warnings: tuple[str, ...] = ()
+    source_url: str = ""
 
 
 @dataclass(frozen=True)
@@ -82,3 +92,4 @@ class Draft:
     model_used: str
     status: DraftStatus
     warnings: tuple[str, ...] = ()
+    source_url: str = ""
