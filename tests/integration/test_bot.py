@@ -1,0 +1,134 @@
+"""The real python-telegram-bot application against a mocked Telegram API."""
+
+import asyncio
+import json
+from urllib.parse import parse_qs
+
+import httpx
+import respx
+from telegram import Update
+
+from buzztap.telegram_bot.bot import build_bot, start_bot, stop_bot
+from tests.factories import NEWS_TOKEN
+
+API = f"https://api.telegram.org/bot{NEWS_TOKEN}"
+OWNER = 42
+
+
+class FakeCommands:
+    names = ("status", "quiet")
+
+    def __init__(self):
+        self.calls = []
+
+    def handle(self, name, args=()):
+        self.calls.append((name, list(args)))
+        return f"<b>{name}</b>"
+
+
+class FakeCallbacks:
+    def __init__(self):
+        self.data = []
+
+    def handle(self, data):
+        self.data.append(data)
+        return "Saved"
+
+
+def ok(result):
+    return httpx.Response(200, json={"ok": True, "result": result})
+
+
+def mock_api(router):
+    me = {"id": 1, "is_bot": True, "first_name": "BuzzTap", "username": "buzz_tap_bot"}
+    router.post(f"{API}/getMe").mock(return_value=ok(me))
+    router.post(f"{API}/deleteWebhook").mock(return_value=ok(True))
+    router.post(f"{API}/getUpdates").mock(return_value=ok([]))
+    message = {"message_id": 2, "date": 0, "chat": {"id": OWNER, "type": "private"}}
+    router.post(f"{API}/sendMessage", name="send").mock(return_value=ok(message))
+    router.post(f"{API}/answerCallbackQuery", name="answer").mock(return_value=ok(True))
+
+
+def user(chat_id):
+    return {"id": chat_id, "is_bot": False, "first_name": "u"}
+
+
+def command(chat_id, text):
+    return {
+        "update_id": 1,
+        "message": {
+            "message_id": 1,
+            "date": 0,
+            "chat": {"id": chat_id, "type": "private"},
+            "from": user(chat_id),
+            "text": text,
+            "entities": [{"type": "bot_command", "offset": 0, "length": len(text.split()[0])}],
+        },
+    }
+
+
+def tap(chat_id, data):
+    return {
+        "update_id": 2,
+        "callback_query": {
+            "id": "c1",
+            "from": user(chat_id),
+            "chat_instance": "i",
+            "data": data,
+            "message": {"message_id": 3, "date": 0, "chat": {"id": chat_id, "type": "private"}},
+        },
+    }
+
+
+def form(request) -> dict:
+    body = request.content.decode()
+    if body.startswith("{"):
+        return json.loads(body)
+    return {k: v[0] for k, v in parse_qs(body).items()}
+
+
+def deliver(router, *updates):
+    commands, callbacks = FakeCommands(), FakeCallbacks()
+
+    async def go():
+        app = build_bot(NEWS_TOKEN, OWNER, commands, callbacks)
+        await start_bot(app)
+        for update in updates:
+            await app.process_update(Update.de_json(update, app.bot))
+        await stop_bot(app)
+
+    asyncio.run(go())
+    return commands, callbacks
+
+
+def test_owner_commands_are_answered_in_html():
+    with respx.mock(assert_all_called=False) as router:
+        mock_api(router)
+        commands, _ = deliver(router, command(OWNER, "/quiet off"))
+        sent = form(router["send"].calls[0].request)
+    assert commands.calls == [("quiet", ["off"])]
+    assert sent["text"] == "<b>quiet</b>" and sent["parse_mode"] == "HTML"
+
+
+def test_other_chats_are_ignored():
+    with respx.mock(assert_all_called=False) as router:
+        mock_api(router)
+        commands, callbacks = deliver(router, command(7, "/status"), tap(7, "up:1"))
+        assert router["send"].call_count == 0 and router["answer"].call_count == 0
+    assert commands.calls == [] and callbacks.data == []
+
+
+def test_owner_button_taps_are_answered():
+    with respx.mock(assert_all_called=False) as router:
+        mock_api(router)
+        _, callbacks = deliver(router, tap(OWNER, "up:1"))
+        answer = form(router["answer"].calls[0].request)
+    assert callbacks.data == ["up:1"] and answer["text"] == "Saved"
+
+
+def test_stop_is_safe_when_never_started():
+    async def go():
+        app = build_bot(NEWS_TOKEN, OWNER, FakeCommands(), FakeCallbacks())
+        await stop_bot(app)
+
+    asyncio.run(go())
