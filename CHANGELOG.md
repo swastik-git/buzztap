@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-11-30
+
+### Added
+
+- Six publisher feeds enabled: OpenAI, Google AI, GitHub, n8n, Hacker News (AI) and
+  Hugging Face. Their links open the article directly.
+- `collection.direct_max_age_hours` (72): older or undated posts are ignored.
+
+### Changed
+
+- n8n and Hugging Face count as official sources.
+
 ## [0.7.0] - 2026-11-30
 
 ### Added
