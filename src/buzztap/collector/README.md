@@ -17,6 +17,7 @@ plan (which feeds are due) -> fetch -> parse -> filter + score -> dedupe -> stor
 | `expiry.py` | Marks old unfinished items `EXPIRED` |
 | `ports.py`, `results.py` | Interfaces and result types |
 | `factory.py` | Wiring to SQLite and the network |
+| `report.py` | Text tables for the command line and `/feeds` |
 
 A near-duplicate (title similarity at or above `FUZZY_THRESHOLD` within `DEDUPE_WINDOW_H`) is
 stored as `SKIPPED_DUP` and counts towards the first story's momentum.

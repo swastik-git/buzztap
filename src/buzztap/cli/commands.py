@@ -8,8 +8,8 @@ from pathlib import Path
 
 from buzztap.app.context import build_alerts, build_context
 from buzztap.app.runtime import run_app
-from buzztap.cli.report import format_feed_report, format_run
 from buzztap.clients.http import make_client
+from buzztap.collector.report import format_feed_report, format_run
 from buzztap.collector.results import RunReport
 from buzztap.common.clock import utc_now
 from buzztap.common.logging import configure_logging

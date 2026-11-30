@@ -1,4 +1,4 @@
-"""Plain-text tables for the command line."""
+"""Plain-text tables of collector results, for the command line and the bot."""
 
 from buzztap.collector.results import RunReport
 from buzztap.domain.news import FeedStats
