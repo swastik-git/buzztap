@@ -28,6 +28,7 @@ dev = [
     "pre-commit",
     "pytest",
     "pytest-cov",
+    "pytest-xdist>=3.8.0",
     "respx",
     "ruff",
     "types-PyYAML",
@@ -61,7 +62,7 @@ max-complexity = 10
 
 [tool.ruff.lint.per-file-ignores]
 # Tests: asserts and literal values are the point; names describe behaviour instead of docstrings.
-"tests/**" = ["D", "S101", "S105", "S106", "S321", "PLR2004"]
+"tests/**" = ["D", "S101", "S105", "S106", "S321", "PLR2004", "PLR0917"]
 # The command line prints its results.
 "src/buzztap/cli/**" = ["T201"]
 
