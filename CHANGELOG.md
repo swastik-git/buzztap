@@ -6,6 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-30
+
+Phase 3: drafting and preview.
+
+### Added
+
+- Drafts on ✍️: article text where the link allows it, model writing with a template fallback,
+  post limits, a copied-wording check and warnings in the preview.
+- 1080x1350 branded image card with bundled Noto Sans and Noto Sans Devanagari fonts.
+- FTPS upload with a public URL check (skipped when `DRY_RUN=true`).
+- Telegram preview with regenerate, edit by reply, reject and the X share link.
+- Hindi posts for Hindi stories only.
+- Migration `004_drafts.sql`; `drafting` section in `sources.yaml`; `ASSETS_DIR` setting.
+- Dependencies `trafilatura` and `Pillow`; `libfribidi` in the Docker image.
+
 ## [0.3.0] - 2026-11-30
 
 Phase 2: AI evaluation, Telegram digest and News bot.

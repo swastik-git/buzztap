@@ -8,7 +8,7 @@ Dependencies point downwards; a test fails on any import cycle.
 cli                              arguments and exit codes
 app, doctor                      composition: build concrete objects and inject them
 collector, evaluator, digest,    workflows, written against interfaces (ports.py)
-telegram_bot, llm, ops
+drafting, telegram_bot, llm, ops
 scoring                          pure rules: filters, scores, similarity
 clients, storage                 adapters: HTTP, Telegram, Kuma, FTPS, models, SQLite
 config, sources, domain, common  settings, sources.yaml, shared data, helpers
@@ -47,6 +47,13 @@ where concrete implementations are chosen.
 | `mix.india_only_per_10` and an `evaluation` section added to `sources.yaml` | Numbers and flag lists must not be hard-coded |
 | `death` and `tragedy` are defined as real people in the prompt | So "the death of email" is not skipped |
 | Votes, digests and digest items have their own tables (migration 003) | The spec asks to store votes but defines no table |
+| Google News stories are drafted from the headline and snippet | Their links open a script-only page; decoding it would need Google's private endpoint |
+| Posts are English unless the story itself is in Hindi | Chosen by the owner |
+| Article links are fetched only from public addresses, with a size limit | Feed links are untrusted, and the server has a cloud metadata address |
+| Drafting is available before the 7-day quality gate ends | The owner asked for every phase; the gate stays the recommendation (`/stats`) |
+| A `drafting` section added to `sources.yaml` | Output budget and template hashtags |
+| A new draft supersedes the previous ready one | So only one preview can be approved |
+| Hindi text shaping needs `libfribidi` | In the Docker image; Windows previews show some vowel marks out of place |
 
 ## Open points
 

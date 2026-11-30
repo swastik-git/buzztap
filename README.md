@@ -3,8 +3,8 @@
 The most useful AI tools and automation news, ranked by AI, approved on Telegram, posted to
 Instagram and X. Nothing is published without an Approve tap.
 
-**Status:** Phase 2 is built: news is collected, scored by AI and sent to Telegram as a
-digest with 👍/👎 buttons. Drafting arrives in Phase 3.
+**Status:** Phase 3 is built: tap ✍️ on a digest story to get a post draft with an image
+card, then edit, regenerate or reject it. Publishing arrives in Phase 4.
 
 ## Architecture
 
@@ -18,7 +18,7 @@ digest with 👍/👎 buttons. Drafting arrives in Phase 3.
                                         v                            v
                           llm: Groq -> OpenRouter free       Hostinger, Instagram
 
- Built now: collector, scoring, evaluator, digest, News bot, app (schedule), storage,
+ Built now: collector, scoring, evaluator, digest, News bot, drafting, app, storage,
             ops (Kuma, alerts), llm, doctor, sources loader, settings, logging
 ```
 
@@ -66,6 +66,11 @@ expires old items at `:40`, and evaluates and sends a digest every `EVAL_EVERY_H
 
 Bot commands: `/top /status /stats /feeds /reload /pause /resume /quiet on|off /help`.
 Run only one copy of the app per bot.
+
+**Drafts:** ✍️ writes the X text and Instagram caption and draws a 1080x1350 card.
+Posts are in English; only a story that is itself in Hindi gets a Hindi post. Use the
+buttons to regenerate, edit (reply to the prompt) or reject. With `DRY_RUN=true` nothing is
+uploaded.
 
 **Quality gate:** run digests for 7 days and tap 👍 or 👎 on each pick. `/stats` shows the
 👍 share; the plan wants at least 50% before relying on drafts.

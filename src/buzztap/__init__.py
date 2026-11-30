@@ -1,3 +1,3 @@
 """BuzzTap: AI and automation news, reviewed on Telegram, posted to Instagram and X."""
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"

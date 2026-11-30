@@ -8,7 +8,8 @@
 | `scoring/` | Filter rules, rule scores and the opportunity score |
 | `evaluator/` | The batched AI evaluation |
 | `digest/` | Choosing and sending the digest |
-| `telegram_bot/` | News bot commands and buttons |
+| `telegram_bot/` | News bot commands, buttons and draft previews |
+| `drafting/` | Post text and image card |
 | `domain/` | Data shared between layers |
 | `doctor/` | Setup checks |
 | `llm/` | Model chain, JSON replies, quota |
@@ -19,4 +20,4 @@
 | `config/` | Settings from `.env` |
 | `common/` | Time, logging, redaction |
 
-Later phases add `drafting/` and `publishing/`. See [../../docs/architecture.md](../../docs/architecture.md).
+Phase 4 adds `publishing/`. See [../../docs/architecture.md](../../docs/architecture.md).
