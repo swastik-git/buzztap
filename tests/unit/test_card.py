@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import UTC, datetime
 
 import pytest
@@ -34,6 +35,17 @@ def test_card_is_a_branded_jpeg(tmp_path, title):
         red, green, blue = image.getpixel((10, 10))
         assert red > 220 and 60 < green < 120 and blue < 70  # accent bar
     assert path.stat().st_size < 8_000_000
+
+
+@pytest.mark.parametrize("title", ["Short title", "long title words " * 30])
+def test_points_are_drawn_only_when_they_fit(tmp_path, title):
+    plain = CardText(title, "sub " * 40, "a.com", datetime(2026, 11, 30, tzinfo=UTC))
+    pointed = replace(plain, points=("First fact", "Second fact " * 6, "Third fact"))
+    path, _ = CardRenderer(FONTS, tmp_path, BRAND).render(pointed)
+    with Image.open(path) as image:
+        assert image.size == (WIDTH, HEIGHT)
+        # The footer's accent line is never painted over.
+        assert image.getpixel((100, HEIGHT - 186))[0] > 220
 
 
 def test_each_script_gets_its_font():
