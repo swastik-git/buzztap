@@ -69,6 +69,7 @@ class Drafter:
                 card_url=card_url,
                 model_used=written.model,
                 warnings=(*written.warnings, *card_warnings),
+                source_url=written.source_url,
             )
         )
         log.info("draft created", extra={"news_id": news_id, "model": written.model})
@@ -123,6 +124,7 @@ class Drafter:
             copy.card_sub,
             source.publisher or "publisher",
             source.published_at or self._clock(),
+            copy.card_points,
         )
         try:
             path, relative = await asyncio.to_thread(self._studio.cards.render, card)

@@ -29,6 +29,7 @@ class Written:
     copy: PostCopy
     model: str
     warnings: tuple[str, ...]
+    source_url: str = ""  # the article used, if one was read
 
 
 class CopyWriter:
@@ -54,20 +55,25 @@ class CopyWriter:
 
     async def write(self, source: DraftSource) -> Written:
         """Write the post. Falls back to a template; never raises for model failures."""
-        article = await self._articles.read(source.url)
-        warnings = [] if article else [HEADLINE_ONLY_WARNING]
-        prompt = build_user_prompt(source, article, self._style, self._budget)
+        article = await self._articles.read(source.title, source.url, source.publisher)
+        warnings = [] if article.text else [HEADLINE_ONLY_WARNING]
+        prompt = build_user_prompt(source, article.text, self._style, self._budget)
         try:
             result = await self._model.complete_json(
                 "draft", SYSTEM_PROMPT, prompt, max_tokens=self._max_output
             )
-            copy = build_copy(result.data, source.publisher)
+            copy = build_copy(
+                result.data,
+                source.publisher,
+                hindi=source.in_hindi,
+                detailed=bool(article.text),
+            )
         except (LLMError, CopyError) as exc:
             log.warning("model draft failed, using the template: %s", exc)
             copy = template_copy(source, self._hashtags())
             return Written(copy, TEMPLATE_MODEL, (TEMPLATE_WARNING,))
-        if copies_source(copy, f"{source.title}\n{article}"):
+        if copies_source(copy, f"{source.title}\n{article.text}"):
             warnings.append(COPIED_WARNING)
         if source.in_hindi and not any(ord(c) in _DEVANAGARI for c in copy.x_text):
             warnings.append(NOT_HINDI_WARNING)
-        return Written(copy, result.model, tuple(warnings))
+        return Written(copy, result.model, tuple(warnings), article.url if article.text else "")

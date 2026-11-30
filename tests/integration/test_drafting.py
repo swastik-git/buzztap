@@ -5,7 +5,7 @@ import asyncio
 import pytest
 
 from buzztap.clients.media import UploadError
-from buzztap.domain.drafting import DraftStatus, EditField
+from buzztap.domain.drafting import Article, DraftStatus, EditField
 from buzztap.domain.news import NewsStatus
 from buzztap.drafting.card import Brand, CardRenderer
 from buzztap.drafting.service import NOT_UPLOADED_WARNING, Drafter, DraftError, Studio
@@ -23,7 +23,10 @@ from tests.news_factory import add_story, status_of
 
 REPLY = {
     "x_text": "Voice notes are here.",
-    "ig_caption": "Talk instead of typing.",
+    "hook": "Talk instead of typing.",
+    "summary": "Voice notes are now built in.",
+    "points": ["Works on phones"],
+    "card_points": ["Works on phones"],
     "hashtags": ["AI"],
     "card_title": "Voice notes arrive",
     "card_sub": "Speak and get notes",
@@ -35,8 +38,8 @@ class FakeArticles:
     def __init__(self, text=""):
         self.text = text
 
-    async def read(self, url):
-        return self.text
+    async def read(self, headline, url, domain):
+        return Article(self.text, "https://example.com/story" if self.text else "")
 
 
 class FakeModel:
@@ -106,6 +109,9 @@ def test_creates_a_ready_draft_with_a_card(make, database, clock):
     assert draft.card_path.endswith(".jpg") and draft.card_url == "" and draft.warnings == ()
     assert status_of(database, news_id) == "DRAFTED"
     assert model.prompts[0][0] == "draft"
+    assert draft.source_url == "https://example.com/story"
+    assert draft.copy.card_points == ("Works on phones",)
+    assert "✅ Works on phones" in draft.copy.ig_caption
 
 
 def test_upload_outside_dry_run(make, database, clock):

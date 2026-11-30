@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Protocol
 
-from buzztap.domain.drafting import Draft, DraftSource, NewDraft, PostCopy
+from buzztap.domain.drafting import Article, Draft, DraftSource, NewDraft, PostCopy
 from buzztap.drafting.card import CardText
 
 
@@ -31,8 +31,8 @@ class DraftStore(Protocol):
 class ArticleReader(Protocol):
     """Reads article text."""
 
-    async def read(self, url: str) -> str:
-        """Return text, or empty if unavailable."""
+    async def read(self, headline: str, url: str, domain: str) -> Article:
+        """Return the story's text, or an empty article if unavailable."""
         ...
 
 

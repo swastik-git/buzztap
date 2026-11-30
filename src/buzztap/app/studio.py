@@ -7,6 +7,7 @@ from buzztap.app.parts import Parts
 from buzztap.clients.article import ArticleClient
 from buzztap.clients.ftp import FtpTarget
 from buzztap.clients.media import MediaUploader
+from buzztap.clients.publisher_search import PublisherSearch
 from buzztap.clients.telegram import TelegramClient
 from buzztap.digest.service import DigestService
 from buzztap.drafting.card import Brand, CardRenderer
@@ -32,7 +33,7 @@ def build_drafter(parts: Parts) -> Drafter:
     """Assemble the drafter. Nothing is uploaded in dry-run mode or while Hostinger is unset."""
     settings, sources = parts.settings, parts.sources
     writer = CopyWriter(
-        ArticleClient(parts.http),
+        PublisherSearch(ArticleClient(parts.http)),
         parts.llm,
         settings.POST_STYLE,
         lambda: sources.current.config.drafting.template_hashtags,

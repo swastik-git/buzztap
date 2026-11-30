@@ -1133,7 +1133,7 @@ evaluation:
   - unverified
 # Post writing (build plan Section 10).
 drafting:
-  max_output_tokens: 1800
+  max_output_tokens: 2500
   # Tags of the basic template used when no model is available.
   template_hashtags:
   - AI

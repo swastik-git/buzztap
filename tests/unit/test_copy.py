@@ -28,7 +28,12 @@ SOURCE = DraftSource(
 )
 REPLY = {
     "x_text": "Notion can now take voice notes. Try it today https://x.co #AI #Notion #Work",
-    "ig_caption": "Talk, don't type.\nNotion now writes your notes.",
+    "hook": "Talk, don't type.",
+    "summary": "Notion now writes your notes.",
+    "points": ["- Works on phones", "2) Free to try", "", "Saves time", "extra"],
+    "why": "Less typing at work.",
+    "question": "Would you use it?",
+    "card_points": "Works on phones\nFree to try",
     "hashtags": ["#AI", "ai", "Work Tools", "#Notion"],
     "card_title": "Notion adds voice notes " * 5,
     "card_sub": "Speak and get tidy notes",
@@ -56,7 +61,8 @@ def test_long_texts_are_cut():
     [
         {},
         {**REPLY, "x_text": "https://only.a.link"},
-        {**REPLY, "ig_caption": "  "},
+        {**REPLY, "summary": "  "},
+        {**REPLY, "hook": ""},
         {**REPLY, "card_title": ""},
         {**REPLY, "hashtags": 5},
     ],
@@ -64,6 +70,29 @@ def test_long_texts_are_cut():
 def test_unusable_replies(broken):
     with pytest.raises(CopyError):
         build_copy(broken, "a.com")
+
+
+def test_caption_has_hook_points_question_and_source():
+    copy = build_copy(REPLY, "theverge.com")
+    assert copy.ig_caption == (
+        "🔥 Talk, don't type.\n\nNotion now writes your notes.\n\n"
+        "Key points\n✅ Works on phones\n✅ Free to try\n✅ Saves time\n\n"
+        "💡 Why it matters: Less typing at work.\n\n"
+        "💬 Would you use it?\n\n📌 Source: theverge.com"
+    )
+    assert copy.card_points == ("Works on phones", "Free to try")
+    hindi = build_copy(REPLY, "a.com", hindi=True).ig_caption
+    assert "मुख्य बातें" in hindi and "Source: a.com" in hindi
+
+
+def test_headline_only_posts_add_no_details():
+    copy = build_copy({**REPLY, "why": None}, "a.com", detailed=False)
+    assert copy.card_points == () and "Key points" not in copy.ig_caption
+    assert "Why it matters" not in copy.ig_caption and "Would you use it?" in copy.ig_caption
+
+
+def test_x_keeps_its_lines():
+    assert clean_x_text("Hook  here\n\n\n\nFact  here") == "Hook here\n\nFact here"
 
 
 def test_hashtags_may_be_one_string():
