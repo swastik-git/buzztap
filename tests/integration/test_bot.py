@@ -9,6 +9,7 @@ import respx
 from telegram import Update
 
 from buzztap.telegram_bot.bot import build_bot, start_bot, stop_bot
+from buzztap.telegram_bot.callbacks import Reaction
 from tests.factories import NEWS_TOKEN
 
 API = f"https://api.telegram.org/bot{NEWS_TOKEN}"
@@ -29,10 +30,15 @@ class FakeCommands:
 class FakeCallbacks:
     def __init__(self):
         self.data = []
+        self.done = []
 
     def handle(self, data):
         self.data.append(data)
-        return "Saved"
+
+        async def followup():
+            self.done.append(data)
+
+        return Reaction("Saved", followup)
 
 
 def ok(result):
@@ -87,11 +93,15 @@ def form(request) -> dict:
     return {k: v[0] for k, v in parse_qs(body).items()}
 
 
-def deliver(router, *updates):
+def deliver(router, *updates, replies=None):
     commands, callbacks = FakeCommands(), FakeCallbacks()
 
+    async def on_reply(message_id, text):
+        if replies is not None:
+            replies.append((message_id, text))
+
     async def go():
-        app = build_bot(NEWS_TOKEN, OWNER, commands, callbacks)
+        app = build_bot(NEWS_TOKEN, OWNER, commands, callbacks, on_reply)
         await start_bot(app)
         for update in updates:
             await app.process_update(Update.de_json(update, app.bot))
@@ -124,11 +134,29 @@ def test_owner_button_taps_are_answered():
         _, callbacks = deliver(router, tap(OWNER, "up:1"))
         answer = form(router["answer"].calls[0].request)
     assert callbacks.data == ["up:1"] and answer["text"] == "Saved"
+    assert callbacks.done == ["up:1"]
+
+
+def reply(chat_id, text, to_message):
+    message = command(chat_id, "x")["message"]
+    del message["entities"]
+    chat = {"id": chat_id, "type": "private"}
+    message["text"] = text
+    message["reply_to_message"] = {"message_id": to_message, "date": 0, "chat": chat}
+    return {"update_id": 3, "message": message}
+
+
+def test_owner_replies_reach_the_editor():
+    replies: list = []
+    with respx.mock(assert_all_called=False) as router:
+        mock_api(router)
+        deliver(router, reply(OWNER, "new text", 55), reply(7, "stranger", 55), replies=replies)
+    assert replies == [(55, "new text")]
 
 
 def test_stop_is_safe_when_never_started():
     async def go():
-        app = build_bot(NEWS_TOKEN, OWNER, FakeCommands(), FakeCallbacks())
+        app = build_bot(NEWS_TOKEN, OWNER, FakeCommands(), FakeCallbacks(), None)
         await stop_bot(app)
 
     asyncio.run(go())

@@ -12,6 +12,7 @@ from telegram.ext import (
     CallbackQueryHandler,
     CommandHandler,
     ContextTypes,
+    MessageHandler,
     filters,
 )
 
@@ -25,7 +26,12 @@ Handler = Callable[[Update, ContextTypes.DEFAULT_TYPE], Coroutine[Any, Any, None
 ALLOWED_UPDATES = ["message", "callback_query"]
 
 
-def build_bot(token: str, chat_id: int, commands: Commands, callbacks: Callbacks) -> BotApp:
+ReplyHandler = Callable[[int, str], Coroutine[Any, Any, None]]
+
+
+def build_bot(
+    token: str, chat_id: int, commands: Commands, callbacks: Callbacks, on_reply: ReplyHandler
+) -> BotApp:
     """Create the bot. Messages from any other chat are ignored.
 
     Args:
@@ -33,6 +39,7 @@ def build_bot(token: str, chat_id: int, commands: Commands, callbacks: Callbacks
         chat_id: The only chat that is answered.
         commands: Command replies.
         callbacks: Button handling.
+        on_reply: Called with the answered message's id and the reply text.
 
     Returns:
         The application, not yet started.
@@ -42,6 +49,8 @@ def build_bot(token: str, chat_id: int, commands: Commands, callbacks: Callbacks
     for name in commands.names:
         app.add_handler(CommandHandler(name, _command(name, commands), filters=only_owner))
     app.add_handler(CallbackQueryHandler(_button(chat_id, callbacks)))
+    replies = only_owner & filters.REPLY & filters.TEXT & ~filters.COMMAND
+    app.add_handler(MessageHandler(replies, _reply(on_reply)))
     app.add_error_handler(_log_error)
     return app
 
@@ -88,7 +97,21 @@ def _button(chat_id: int, callbacks: Callbacks) -> Handler:
         chat = update.effective_chat
         if query is None or chat is None or chat.id != chat_id:
             return
-        await query.answer(callbacks.handle(query.data or ""))
+        reaction = callbacks.handle(query.data or "")
+        await query.answer(reaction.text)
+        if reaction.followup is not None:
+            # Slow work runs on the side so the bot keeps answering.
+            context.application.create_task(reaction.followup(), update=update)
+
+    return handle
+
+
+def _reply(on_reply: ReplyHandler) -> Handler:
+    async def handle(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+        message = update.effective_message
+        if message is None or message.reply_to_message is None or message.text is None:
+            return
+        await on_reply(message.reply_to_message.message_id, message.text)
 
     return handle
 

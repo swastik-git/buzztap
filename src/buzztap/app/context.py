@@ -5,6 +5,7 @@ from datetime import timedelta
 
 import httpx
 
+from buzztap.app.parts import Parts
 from buzztap.app.pipeline import Pipeline, build_pipeline
 from buzztap.clients.http import make_client
 from buzztap.clients.kuma import KumaClient
@@ -78,5 +79,5 @@ def build_context(settings: Settings, database: Database, sources: SourcesHolder
         llm=llm,
         collector=build_collector(settings, database, sources, http),
         expiry=ExpiryJob(SqliteNewsStore(database), timedelta(hours=settings.EXPIRE_HOURS)),
-        pipeline=build_pipeline(settings, database, sources, http, llm),
+        pipeline=build_pipeline(Parts(settings, database, sources, http, llm, alerts)),
     )

@@ -1,5 +1,7 @@
 """Commands and buttons with real storage."""
 
+import asyncio
+
 import pytest
 
 from buzztap.domain.news import FeedStats
@@ -7,7 +9,7 @@ from buzztap.sources.holder import SourcesHolder
 from buzztap.storage.control import SqliteControlStore
 from buzztap.storage.digests import SqliteDigestStore
 from buzztap.storage.feed_stats import SqliteFeedStatsStore
-from buzztap.telegram_bot.callbacks import DRAFT_LATER, UNKNOWN_BUTTON, Callbacks
+from buzztap.telegram_bot.callbacks import PUBLISH_LATER, UNKNOWN_BUTTON, Callbacks
 from buzztap.telegram_bot.commands import CommandDeps, Commands
 from tests.factories import SOURCES_PATH
 from tests.news_factory import add_story, status_of
@@ -36,9 +38,31 @@ def commands(database, clock):
     return Commands(deps, clock)
 
 
+class FakeDrafts:
+    def __init__(self):
+        self.calls: list[tuple] = []
+
+    async def draft(self, news_id):
+        self.calls.append(("draft", news_id))
+
+    async def regenerate(self, draft_id):
+        self.calls.append(("regenerate", draft_id))
+
+    async def reject(self, draft_id):
+        self.calls.append(("reject", draft_id))
+
+    async def ask_edit(self, draft_id, field):
+        self.calls.append(("edit", draft_id, field.value))
+
+
 @pytest.fixture
-def buttons(database, clock):
-    return Callbacks(SqliteDigestStore(database), clock)
+def drafts():
+    return FakeDrafts()
+
+
+@pytest.fixture
+def buttons(database, clock, drafts):
+    return Callbacks(SqliteDigestStore(database), drafts, clock)
 
 
 def shortlisted(database, clock, title):
@@ -98,11 +122,11 @@ def test_feeds_and_reload(commands, database):
 
 def test_votes_replace_each_other(buttons, database, clock):
     news_id = shortlisted(database, clock, "A story")
-    assert buttons.handle(f"up:{news_id}") == "Saved 👍"
-    assert buttons.handle(f"dn:{news_id}") == "Saved 👎"
+    assert buttons.handle(f"up:{news_id}").text == "Saved 👍"
+    assert buttons.handle(f"dn:{news_id}").text == "Saved 👎"
     rows = database.conn.execute("SELECT news_id, vote FROM votes").fetchall()
     assert [tuple(r) for r in rows] == [(news_id, -1)]
-    assert "no longer" in buttons.handle("up:999")
+    assert "no longer" in buttons.handle("up:999").text
 
 
 def test_skip_all_rejects_the_digest(buttons, database, clock):
@@ -110,18 +134,37 @@ def test_skip_all_rejects_the_digest(buttons, database, clock):
     second = shortlisted(database, clock, "Two")
     store = SqliteDigestStore(database)
     digest = store.create([first, second])
-    assert buttons.handle(f"sk:{digest}") == "Skipped 2 stories."
+    assert buttons.handle(f"sk:{digest}").text == "Skipped 2 stories."
     assert status_of(database, first) == status_of(database, second) == "REJECTED"
-    assert buttons.handle(f"sk:{digest}") == "Nothing left to skip."
+    assert buttons.handle(f"sk:{digest}").text == "Nothing left to skip."
 
 
-def test_draft_button_waits_for_phase_3(buttons):
-    assert buttons.handle("d:5") == DRAFT_LATER
+@pytest.mark.parametrize(
+    ("data", "call"),
+    [
+        ("d:5", ("draft", 5)),
+        ("rg:6", ("regenerate", 6)),
+        ("rj:7", ("reject", 7)),
+        ("ei:8", ("edit", 8, "ig")),
+        ("ex:9", ("edit", 9, "x")),
+    ],
+)
+def test_draft_buttons_run_in_the_background(buttons, drafts, data, call):
+    reaction = buttons.handle(data)
+    assert reaction.text and drafts.calls == []
+    asyncio.run(reaction.followup())
+    assert drafts.calls == [call]
+
+
+@pytest.mark.parametrize("data", ["ap:1", "xp:1"])
+def test_publishing_buttons_wait_for_phase_4(buttons, data):
+    reaction = buttons.handle(data)
+    assert reaction.text == PUBLISH_LATER and reaction.followup is None
 
 
 @pytest.mark.parametrize(
     "data", ["", "up:", "up:abc", "up:0", "up:1;DROP TABLE news", "zz:1", "up:" + "9" * 30]
 )
 def test_bad_callback_data_changes_nothing(buttons, database, data):
-    assert buttons.handle(data) == UNKNOWN_BUTTON
+    assert buttons.handle(data).text == UNKNOWN_BUTTON
     assert database.conn.execute("SELECT COUNT(*) FROM votes").fetchone()[0] == 0

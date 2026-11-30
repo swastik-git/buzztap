@@ -1,29 +1,20 @@
 """Wire the evaluator, the digest and the bot."""
 
-import logging
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import timedelta
 
-import httpx
-
+from buzztap.app.parts import Parts
+from buzztap.app.studio import build_drafter, build_news_bot
 from buzztap.clients.kuma import KumaClient
 from buzztap.clients.telegram import TelegramClient
-from buzztap.config import Settings
 from buzztap.digest.selection import SelectionRules
 from buzztap.digest.service import DigestConfig, DigestService
 from buzztap.evaluator.service import Evaluator
-from buzztap.llm.client import MAX_CALL_TOKENS, LLMClient
-from buzztap.sources.holder import SourcesHolder
+from buzztap.llm.client import MAX_CALL_TOKENS
 from buzztap.storage.control import SqliteControlStore
-from buzztap.storage.database import Database
 from buzztap.storage.digests import SqliteDigestStore
 from buzztap.storage.evaluations import SqliteEvaluationStore
-from buzztap.storage.feed_stats import SqliteFeedStatsStore
-from buzztap.telegram_bot.bot import BotApp, build_bot
-from buzztap.telegram_bot.callbacks import Callbacks
-from buzztap.telegram_bot.commands import CommandDeps, Commands
-
-log = logging.getLogger(__name__)
+from buzztap.telegram_bot.bot import BotApp
 
 
 @dataclass(frozen=True)
@@ -40,29 +31,24 @@ class Pipeline:
         await self.digest.run()
 
 
-def build_pipeline(
-    settings: Settings,
-    database: Database,
-    sources: SourcesHolder,
-    http: httpx.AsyncClient,
-    llm: LLMClient,
-) -> Pipeline:
+def build_pipeline(parts: Parts) -> Pipeline:
     """Assemble the pipeline with SQLite storage and real clients."""
     evaluator = Evaluator(
-        sources,
-        SqliteEvaluationStore(database),
-        llm,
-        KumaClient(http),
-        settings.KUMA_PUSH_EVALUATOR.get_secret_value(),
+        parts.sources,
+        SqliteEvaluationStore(parts.database),
+        parts.llm,
+        KumaClient(parts.http),
+        parts.settings.KUMA_PUSH_EVALUATOR.get_secret_value(),
         max_call_tokens=MAX_CALL_TOKENS,
     )
-    digest = _build_digest(settings, database, sources, http)
-    return Pipeline(evaluator, digest, _build_news_bot(settings, database, sources, digest))
+    digest = _build_digest(parts)
+    bot = build_news_bot(parts, digest, build_drafter(parts))
+    return Pipeline(evaluator, digest, bot)
 
 
-def _build_digest(
-    settings: Settings, database: Database, sources: SourcesHolder, http: httpx.AsyncClient
-) -> DigestService:
+def _build_digest(parts: Parts) -> DigestService:
+    settings = parts.settings
+
     def rules() -> SelectionRules:
         # Read on every run so a reloaded sources file takes effect.
         return SelectionRules(
@@ -71,7 +57,7 @@ def _build_digest(
             min_credibility=settings.CREDIBILITY_MIN,
             max_items=settings.DIGEST_MAX_ITEMS,
             fuzzy_threshold=settings.FUZZY_THRESHOLD,
-            india_only_per_10=sources.current.config.mix.india_only_per_10,
+            india_only_per_10=parts.sources.current.config.mix.india_only_per_10,
         )
 
     config = DigestConfig(
@@ -81,33 +67,9 @@ def _build_digest(
         is_quiet=settings.in_quiet_hours,
     )
     return DigestService(
-        SqliteDigestStore(database),
-        SqliteControlStore(database),
-        TelegramClient(http, settings.TG_NEWS_BOT_TOKEN.get_secret_value()),
+        SqliteDigestStore(parts.database),
+        SqliteControlStore(parts.database),
+        TelegramClient(parts.http, settings.TG_NEWS_BOT_TOKEN.get_secret_value()),
         rules,
         config,
     )
-
-
-def _build_news_bot(
-    settings: Settings, database: Database, sources: SourcesHolder, digest: DigestService
-) -> BotApp | None:
-    """The bot needs a token and a numeric chat id; without them the app runs without it."""
-    token = settings.TG_NEWS_BOT_TOKEN.get_secret_value()
-    chat = settings.TELEGRAM_ALLOWED_CHAT_ID.strip()
-    if not token or not chat.lstrip("-").isdigit():
-        log.warning("news bot disabled: set TG_NEWS_BOT_TOKEN and a numeric chat id")
-        return None
-
-    def local_time(moment: datetime) -> datetime:
-        return moment.astimezone(settings.zone)
-
-    deps = CommandDeps(
-        store=SqliteControlStore(database),
-        feeds=SqliteFeedStatsStore(database),
-        top=digest,
-        sources=sources,
-        local_time=local_time,
-        quiet_hours=settings.QUIET_HOURS,
-    )
-    return build_bot(token, int(chat), Commands(deps), Callbacks(SqliteDigestStore(database)))
