@@ -9,4 +9,5 @@ The long-running process started by `python -m buzztap run`.
 | `pipeline.py` | Wires the evaluator, digest and news bot |
 | `studio.py`, `parts.py` | Wires drafting and the bot; the shared objects |
 | `publishing_wiring.py` | Wires publishing and the token keeper |
+| `upkeep_wiring.py` | Wires the scheduled upkeep jobs |
 | `runtime.py` | Start, stop and SIGHUP reload |

@@ -46,6 +46,22 @@ def test_jobs_follow_the_build_plan_schedule(settings, database):
     assert scheduled["evaluate"] == "cron[hour='*/2', minute='15']"
     assert scheduled["recover"] == "cron[minute='50']"
     assert scheduled["token"] == "cron[day_of_week='sun', hour='3', minute='10']"
+    assert scheduled["disk"] == "cron[minute='55']"
+    assert scheduled["backup"] == "cron[hour='2', minute='0']"
+    assert scheduled["health"] == "cron[hour='22', minute='0']"
+    assert scheduled["cleanup"] == "cron[day_of_week='sun', hour='3', minute='30']"
+    assert scheduled["review"] == "cron[week='*/2', day_of_week='sun', hour='10', minute='0']"
+
+
+def test_upkeep_jobs_run(settings, database):
+    async def run_all(context):
+        jobs = {j.id: j for j in build_scheduler(context).get_jobs()}
+        for name in ("disk", "backup", "cleanup"):
+            await jobs[name].func()
+
+    with respx.mock():
+        with_context(settings, database, run_all)
+    assert list((settings.DB_PATH.parent / "backups").glob("buzztap-*.db"))
 
 
 @respx.mock

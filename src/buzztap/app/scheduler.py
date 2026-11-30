@@ -19,11 +19,17 @@ log = logging.getLogger(__name__)
 ALIVE_INTERVAL = timedelta(minutes=5)
 MISFIRE_GRACE_SEC = 60
 # A late collection or evaluation is still worth running.
-LATE_RUN_JOBS = ("collect", "evaluate")
+LATE_RUN_JOBS = ("collect", "evaluate", "backup", "health", "cleanup", "review")
 LATE_RUN_GRACE_SEC = 600
 EXPIRE_MINUTE = 40
 EVALUATE_MINUTE = 15
 RECOVER_MINUTE = 50
+DISK_MINUTE = 55
+BACKUP_HOUR = 2
+HEALTH_HOUR = 22
+CARD_CLEANUP = {"day_of_week": "sun", "hour": 3, "minute": 30}
+# ISO weeks 1, 3, 5 ...: every other Sunday.
+FEED_REVIEW = {"week": "*/2", "day_of_week": "sun", "hour": 10, "minute": 0}
 # Weekly Instagram token refresh (build plan Section 13).
 TOKEN_REFRESH = {"day_of_week": "sun", "hour": 3, "minute": 10}
 Job = Callable[[], Awaitable[object]]
@@ -50,7 +56,8 @@ def build_scheduler(context: AppContext) -> AsyncIOScheduler:
     )
     for name, job, trigger in _timed_jobs(context):
         _add_job(scheduler, context, name, job, trigger)
-    # Phase 5 adds card cleanup, backups, the health line and the feed review.
+    for name, job, trigger in _upkeep_jobs(context):
+        _add_job(scheduler, context, name, job, trigger)
     return scheduler
 
 
@@ -81,6 +88,22 @@ def _timed_jobs(context: AppContext) -> list[tuple[str, Job, CronTrigger]]:
                 hour=f"*/{settings.EVAL_EVERY_HOURS}", minute=EVALUATE_MINUTE, timezone=zone
             ),
         ),
+    ]
+
+
+def _upkeep_jobs(context: AppContext) -> list[tuple[str, Job, CronTrigger]]:
+    zone = context.settings.zone
+    upkeep = context.upkeep
+
+    async def back_up() -> None:
+        upkeep.backup.run()
+
+    return [
+        ("disk", upkeep.disk.run, CronTrigger(minute=DISK_MINUTE, timezone=zone)),
+        ("backup", back_up, CronTrigger(hour=BACKUP_HOUR, minute=0, timezone=zone)),
+        ("health", upkeep.health.run, CronTrigger(hour=HEALTH_HOUR, minute=0, timezone=zone)),
+        ("cleanup", upkeep.cleanup.run, CronTrigger(timezone=zone, **CARD_CLEANUP)),
+        ("review", upkeep.review.run, CronTrigger(timezone=zone, **FEED_REVIEW)),
     ]
 
 
