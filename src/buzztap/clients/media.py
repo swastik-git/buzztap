@@ -4,6 +4,7 @@ import asyncio
 import contextlib
 import ftplib
 import logging
+from collections.abc import Iterator
 from pathlib import Path
 
 import httpx
@@ -64,20 +65,52 @@ class MediaUploader:
             )
         return url
 
-    def _store(self, local: Path, relative: str) -> None:
+    async def delete(self, url: str) -> None:
+        """Remove a card this uploader published.
+
+        Args:
+            url: A URL returned by `upload`. Anything outside the media folder is refused.
+
+        Raises:
+            UploadError: The URL is foreign or the file could not be removed.
+        """
+        prefix = f"{self._base_url}/"
+        relative = url.removeprefix(prefix)
+        if not url.startswith(prefix) or ".." in relative or not relative.endswith(".jpg"):
+            raise UploadError("refusing to delete a file BuzzTap did not upload")
+        try:
+            await asyncio.to_thread(self._remove, relative)
+        except ftplib.all_errors as exc:
+            raise UploadError(f"FTPS delete failed: {type(exc).__name__}: {exc}") from exc
+
+    @contextlib.contextmanager
+    def _session(self) -> Iterator[ftplib.FTP_TLS]:
+        """A secured FTPS session already in the media folder."""
         target = self._target
-        *folders, name = relative.split("/")
         ftp = self._factory(timeout=target.timeout)
         try:
             ftp.connect(target.host, target.port)
             ftp.login(target.user, target.password)
             ftp.prot_p()
             ftp.cwd(target.directory)
+            yield ftp
+        finally:
+            ftp.close()
+
+    def _remove(self, relative: str) -> None:
+        with self._session() as ftp:
+            try:
+                ftp.delete(relative)
+            except ftplib.error_perm as exc:
+                if not str(exc).startswith("550"):  # 550: already gone
+                    raise
+
+    def _store(self, local: Path, relative: str) -> None:
+        *folders, name = relative.split("/")
+        with self._session() as ftp:
             for folder in folders:
                 with contextlib.suppress(ftplib.error_perm):  # it already exists
                     ftp.mkd(folder)
                 ftp.cwd(folder)
             with local.open("rb") as handle:
                 ftp.storbinary(f"STOR {name}", handle)
-        finally:
-            ftp.close()
