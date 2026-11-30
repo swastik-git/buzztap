@@ -1,4 +1,4 @@
-"""Models for the `collection` and `scoring_rules` sections of `sources.yaml`."""
+"""Models for the `collection`, `scoring_rules` and `evaluation` sections of `sources.yaml`."""
 
 from pydantic import Field
 
@@ -51,3 +51,12 @@ class ScoringRules(StrictModel):
     novelty_window_days: int = Field(gt=0)
     momentum: MomentumRules
     monetisation: MonetisationRules
+
+
+class EvaluationRules(StrictModel):
+    """Limits and risk flags of the AI evaluation."""
+
+    batch_size: int = Field(ge=1, le=50)
+    max_output_tokens: int = Field(ge=200, le=5000)
+    risk_skip_flags: list[Term] = Field(min_length=1)
+    risk_warn_flags: list[Term]

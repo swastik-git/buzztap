@@ -1006,6 +1006,8 @@ mix:
   global_share: 0.8
   india_share: 0.2
   digest_rule: at most 2 India-edition or India-only items per 10 digest picks; global items with an india_angle tag don't count toward this cap
+  # The number behind digest_rule.
+  india_only_per_10: 2
 score_weights:
   practical_usefulness: 35
   trending_momentum: 15
@@ -1113,6 +1115,22 @@ scoring_rules:
     - free plan
     - open-source
     - affiliate
+# The batched AI evaluation (build plan Section 7).
+evaluation:
+  # Stories sent in one call, best rule score first. Fewer if the prompt would be too big.
+  batch_size: 20
+  max_output_tokens: 3000
+  # The AI marks risks with these. The first list drops a story, the second shows a warning.
+  risk_skip_flags:
+  - death
+  - tragedy
+  - communal
+  - adult
+  - financial_advice
+  risk_warn_flags:
+  - politics
+  - legal
+  - unverified
 source_tiers:
   tier1:
   - reuters.com

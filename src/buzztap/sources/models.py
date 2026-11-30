@@ -6,7 +6,7 @@ from typing import Annotated, Any, Literal
 from pydantic import Field, StringConstraints, model_validator
 
 from buzztap.sources.base import NonEmpty, Percent, StrictModel, Term
-from buzztap.sources.scoring_models import Collection, ScoringRules
+from buzztap.sources.scoring_models import Collection, EvaluationRules, ScoringRules
 
 Priority = Literal["P0", "P1", "P2"]
 Edition = Literal["global", "india"]
@@ -63,6 +63,7 @@ class Mix(StrictModel):
     global_share: Share
     india_share: Share
     digest_rule: NonEmpty
+    india_only_per_10: int = Field(ge=0, le=10)
 
 
 class ScoreWeights(StrictModel):
@@ -147,6 +148,7 @@ class SourcesConfig(StrictModel):
     rules: Rules
     collection: Collection
     scoring_rules: ScoringRules
+    evaluation: EvaluationRules
     source_tiers: SourceTiers
 
     @model_validator(mode="before")
