@@ -1,8 +1,8 @@
-"""Models for the `collection`, `scoring_rules` and `evaluation` sections of `sources.yaml`."""
+"""Models for the collection, scoring, evaluation and drafting sections of `sources.yaml`."""
 
 from pydantic import Field
 
-from buzztap.sources.base import Percent, StrictModel, Term
+from buzztap.sources.base import NonEmpty, Percent, StrictModel, Term
 
 
 class Collection(StrictModel):
@@ -60,3 +60,10 @@ class EvaluationRules(StrictModel):
     max_output_tokens: int = Field(ge=200, le=5000)
     risk_skip_flags: list[Term] = Field(min_length=1)
     risk_warn_flags: list[Term]
+
+
+class DraftingRules(StrictModel):
+    """Post writing limits."""
+
+    max_output_tokens: int = Field(ge=500, le=4000)
+    template_hashtags: list[NonEmpty] = Field(min_length=1, max_length=10)

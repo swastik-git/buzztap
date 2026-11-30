@@ -1131,6 +1131,16 @@ evaluation:
   - politics
   - legal
   - unverified
+# Post writing (build plan Section 10).
+drafting:
+  max_output_tokens: 1800
+  # Tags of the basic template used when no model is available.
+  template_hashtags:
+  - AI
+  - Automation
+  - Productivity
+  - AITools
+  - TechNews
 source_tiers:
   tier1:
   - reuters.com

@@ -6,7 +6,12 @@ from typing import Annotated, Any, Literal
 from pydantic import Field, StringConstraints, model_validator
 
 from buzztap.sources.base import NonEmpty, Percent, StrictModel, Term
-from buzztap.sources.scoring_models import Collection, EvaluationRules, ScoringRules
+from buzztap.sources.scoring_models import (
+    Collection,
+    DraftingRules,
+    EvaluationRules,
+    ScoringRules,
+)
 
 Priority = Literal["P0", "P1", "P2"]
 Edition = Literal["global", "india"]
@@ -149,6 +154,7 @@ class SourcesConfig(StrictModel):
     collection: Collection
     scoring_rules: ScoringRules
     evaluation: EvaluationRules
+    drafting: DraftingRules
     source_tiers: SourceTiers
 
     @model_validator(mode="before")
