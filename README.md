@@ -68,7 +68,10 @@ expires old items at `:40`, and evaluates and sends a digest every `EVAL_EVERY_H
 Bot commands: `/top /status /stats /feeds /reload /pause /resume /quiet on|off /help`.
 Run only one copy of the app per bot.
 
-**Drafts:** ✍️ writes the X text and Instagram caption and draws a 1080x1350 card.
+**Drafts:** ✍️ writes the X text and Instagram caption (hook, summary, key points, why it
+matters, a question and the source) and draws a 1080x1350 card. Google News gives only a
+headline, so the article is looked up in the publisher's own feed or sitemap; if it cannot
+be found, the post stays short and says so.
 Posts are in English; only a story that is itself in Hindi gets a Hindi post. Use the
 buttons to regenerate, edit (reply to the prompt) or reject. With `DRY_RUN=true` nothing is
 uploaded.

@@ -6,6 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-30
+
+### Added
+
+- The article is found on the publisher's own feed, search feed or sitemap and checked
+  against the headline before it is used.
+- Key points on the image card and a link to the source article in the preview.
+- Migration `006_post_details.sql`.
+
+### Changed
+
+- Fuller posts: hook, summary, three key points, why it matters, a question and the source.
+- The preview always shows both complete texts.
+- Posts written from a headline only add no key points or claims.
+
 ## [0.6.0] - 2026-11-30
 
 Phase 5: upkeep and deployment.

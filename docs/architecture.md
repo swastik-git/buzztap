@@ -65,6 +65,9 @@ where concrete implementations are chosen.
 | The feed review runs on odd ISO weeks | "Every other Sunday" without extra state |
 | "No approved post" is suggested only after something was posted | Otherwise a digest-only period would suggest dropping every search |
 | The n8n hand-off is one optional webhook | Failures are logged and never block a post |
+| The article is looked up in the publisher's public feeds and sitemap | Google News descriptions hold only the headline |
+| A found page is used only if its title matches the headline | The wrong article would put wrong facts in a post |
+| The caption layout is assembled in code from named fields | Every post has the same structure, whichever model writes it |
 
 ## Open points
 
