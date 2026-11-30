@@ -4,11 +4,12 @@ import argparse
 import asyncio
 import io
 import sys
+from collections.abc import Callable
 
 from pydantic import ValidationError
 
 from buzztap.cli import commands
-from buzztap.cli.parser import LATER_COMMANDS, build_parser
+from buzztap.cli.parser import build_parser
 from buzztap.common.logging import configure_logging
 from buzztap.config import Settings, load_settings
 from buzztap.doctor.deps import Options
@@ -26,9 +27,6 @@ def main(argv: list[str] | None = None) -> int:
     """
     _use_utf8_output()
     args = build_parser().parse_args(argv)
-    if args.command in LATER_COMMANDS:
-        print(f"'{args.command}' arrives in Phase {LATER_COMMANDS[args.command]}.", file=sys.stderr)
-        return commands.EXIT_CONFIG_ERROR
     try:
         settings = load_settings()
     except ValidationError as exc:
@@ -38,17 +36,22 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _dispatch(args: argparse.Namespace, settings: Settings) -> int:
-    if args.command == "validate-sources":
-        return commands.validate_sources(settings, args.path)
-    if args.command == "collect":
-        return commands.collect(settings, force=args.force)
-    if args.command == "feeds-report":
-        return commands.feeds_report(settings, args.days)
-    if args.command == "doctor":
-        configure_logging("ERROR", settings.secret_values())
-        options = Options(args.skip, args.llm_ping, args.send_test, args.ftp_write)
-        return asyncio.run(run_doctor(settings, options))
-    return commands.run(settings)
+    handlers: dict[str, Callable[[], int]] = {
+        "validate-sources": lambda: commands.validate_sources(settings, args.path),
+        "run": lambda: commands.run(settings),
+        "collect": lambda: commands.collect(settings, force=args.force),
+        "feeds-report": lambda: commands.feeds_report(settings, args.days),
+        "evaluate": lambda: commands.evaluate(settings),
+        "digest": lambda: commands.digest(settings, force=args.force),
+        "doctor": lambda: _doctor(args, settings),
+    }
+    return handlers[args.command]()
+
+
+def _doctor(args: argparse.Namespace, settings: Settings) -> int:
+    configure_logging("ERROR", settings.secret_values())
+    options = Options(args.skip, args.llm_ping, args.send_test, args.ftp_write)
+    return asyncio.run(run_doctor(settings, options))
 
 
 def _use_utf8_output() -> None:

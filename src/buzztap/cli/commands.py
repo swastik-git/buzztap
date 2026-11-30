@@ -3,17 +3,18 @@
 import asyncio
 import logging
 import sys
+from collections.abc import Awaitable, Callable
 from datetime import timedelta
 from pathlib import Path
 
-from buzztap.app.context import build_alerts, build_context
+from buzztap.app.context import AppContext, build_alerts, build_context
 from buzztap.app.runtime import run_app
 from buzztap.clients.http import make_client
 from buzztap.collector.report import format_feed_report, format_run
-from buzztap.collector.results import RunReport
 from buzztap.common.clock import utc_now
 from buzztap.common.logging import configure_logging
 from buzztap.config import Settings
+from buzztap.digest.service import DigestOutcome
 from buzztap.sources.holder import SourcesHolder
 from buzztap.sources.loader import SourcesError, load_sources, summarise
 from buzztap.storage.database import Database
@@ -66,8 +67,59 @@ def collect(settings: Settings, *, force: bool = False) -> int:
     """Run the collector once and print what it did.
 
     Returns:
-        0, or 1 if every feed tried failed.
+        0, 1 if every feed tried failed, or 2 for a bad sources file.
     """
+
+    async def action(context: AppContext) -> int:
+        report = await context.collector.run(force=force)
+        print(format_run(report))
+        return EXIT_OK if report.succeeded else EXIT_FAILED
+
+    return _run_once(settings, action)
+
+
+def evaluate(settings: Settings) -> int:
+    """Judge the next batch of stories with the AI and print the result."""
+
+    async def action(context: AppContext) -> int:
+        report = await context.pipeline.evaluator.run()
+        if not report.succeeded:
+            print(f"Evaluation failed: {report.error}", file=sys.stderr)
+            return EXIT_FAILED
+        if not report.sent:
+            print("No new story to evaluate.")
+            return EXIT_OK
+        print(
+            f"Sent {report.sent} stories to {report.model}: "
+            f"{report.scored} scored, {report.risky} skipped as risky."
+        )
+        return EXIT_OK
+
+    return _run_once(settings, action)
+
+
+def digest(settings: Settings, *, force: bool = False) -> int:
+    """Send a digest of evaluated stories now.
+
+    Returns:
+        0, or 1 if Telegram did not accept it.
+    """
+
+    async def action(context: AppContext) -> int:
+        report = await context.pipeline.digest.run(force=force)
+        print(
+            f"Digest: {report.outcome.value}; {report.picks} stories, "
+            f"{report.duplicates} already seen."
+        )
+        if report.outcome in (DigestOutcome.QUIET, DigestOutcome.PAUSED):
+            print("Use --force to send anyway.")
+        return EXIT_FAILED if report.outcome is DigestOutcome.FAILED else EXIT_OK
+
+    return _run_once(settings, action)
+
+
+def _run_once(settings: Settings, action: Callable[[AppContext], Awaitable[int]]) -> int:
+    """Load settings, database and sources, then run one action with the app's objects."""
     configure_logging(settings.LOG_LEVEL, settings.secret_values())
     database = Database(settings.DB_PATH)
     database.migrate()
@@ -78,9 +130,15 @@ def collect(settings: Settings, *, force: bool = False) -> int:
         print(exc, file=sys.stderr)
         database.close()
         return EXIT_CONFIG_ERROR
-    report = asyncio.run(_collect_once(settings, database, sources, force))
-    print(format_run(report))
-    return EXIT_OK if report.succeeded else EXIT_FAILED
+
+    async def run() -> int:
+        context = build_context(settings, database, sources)
+        try:
+            return await action(context)
+        finally:
+            await context.close()
+
+    return asyncio.run(run())
 
 
 def feeds_report(settings: Settings, days: int) -> int:
@@ -92,16 +150,6 @@ def feeds_report(settings: Settings, days: int) -> int:
     database.close()
     print(format_feed_report(rows, days))
     return EXIT_OK
-
-
-async def _collect_once(
-    settings: Settings, database: Database, sources: SourcesHolder, force: bool
-) -> RunReport:
-    context = build_context(settings, database, sources)
-    try:
-        return await context.collector.run(force=force)
-    finally:
-        await context.close()
 
 
 async def _serve(settings: Settings, database: Database, sources: SourcesHolder) -> None:
