@@ -2,6 +2,8 @@
 
 import html
 import logging
+from collections.abc import Mapping
+from typing import Any
 
 import httpx
 from pydantic import BaseModel, ValidationError
@@ -10,6 +12,8 @@ log = logging.getLogger(__name__)
 
 TELEGRAM_API = "https://api.telegram.org"
 MAX_MESSAGE_CHARS = 3500
+# Telegram counts text after parsing the HTML; links inside href do not count.
+MAX_HTML_CHARS = 9000
 
 
 class TelegramError(RuntimeError):
@@ -45,9 +49,6 @@ class TelegramClient:
         Returns:
             True if Telegram accepted it. Never raises.
         """
-        if not self._base or not chat_id:
-            log.warning("message not sent: Telegram is not configured")
-            return False
         payload = {
             "chat_id": chat_id,
             "text": html.escape(text[:MAX_MESSAGE_CHARS]),
@@ -55,6 +56,12 @@ class TelegramClient:
             "disable_web_page_preview": True,
             "disable_notification": silent,
         }
+        return await self._post_message(chat_id, payload)
+
+    async def _post_message(self, chat_id: str, payload: Mapping[str, Any]) -> bool:
+        if not self._base or not chat_id:
+            log.warning("message not sent: Telegram is not configured")
+            return False
         try:
             response = await self._http.post(f"{self._base}/sendMessage", json=payload)
         except httpx.HTTPError as exc:
@@ -64,6 +71,34 @@ class TelegramClient:
             log.warning("message rejected", extra={"http_status": response.status_code})
             return False
         return True
+
+    async def send_html(
+        self, chat_id: str, text: str, keyboard: Mapping[str, Any] | None = None
+    ) -> bool:
+        """Send HTML the caller has already escaped, with optional inline buttons.
+
+        Not retried, for the same reason as `send_message`.
+
+        Args:
+            chat_id: Recipient.
+            text: Telegram HTML, at most `MAX_HTML_CHARS` characters.
+            keyboard: `reply_markup` object.
+
+        Returns:
+            True if Telegram accepted it. Never raises.
+        """
+        if len(text) > MAX_HTML_CHARS:
+            log.warning("message too long to send", extra={"length": len(text)})
+            return False
+        payload: dict[str, Any] = {
+            "chat_id": chat_id,
+            "text": text,
+            "parse_mode": "HTML",
+            "disable_web_page_preview": True,
+        }
+        if keyboard:
+            payload["reply_markup"] = dict(keyboard)
+        return await self._post_message(chat_id, payload)
 
     async def bot_username(self) -> str:
         """Return the bot's @username without the `@`.

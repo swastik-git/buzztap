@@ -6,7 +6,7 @@ Adapters to outside services. Business code depends on interfaces (`ops/ports.py
 | File | Talks to |
 |---|---|
 | `http.py` | Client factory and retry with backoff |
-| `telegram.py` | Bot API: send a message, check a bot and chat |
+| `telegram.py` | Bot API: send text or HTML with buttons, check a bot and chat |
 | `kuma.py` | Uptime Kuma push monitors |
 | `ftp.py` | Hostinger over explicit FTPS |
 | `openai_chat.py` | Groq and OpenRouter chat completions |

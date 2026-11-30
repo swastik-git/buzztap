@@ -187,3 +187,23 @@ def test_ftp_probe_closes_after_an_error():
     with pytest.raises(ftplib.error_perm):
         probe(Failing).check()
     assert closed == [True]
+
+
+@respx.mock
+def test_telegram_html_with_buttons():
+    route = respx.post(f"{BOT}/sendMessage").respond(200, json={"ok": True})
+    keyboard = {"inline_keyboard": [[{"text": "x", "callback_data": "up:1"}]]}
+
+    def send(http):
+        return TelegramClient(http, OPS_TOKEN).send_html("42", "<b>hi</b>", keyboard)
+
+    assert run(send) is True
+    body = json.loads(route.calls[0].request.content)
+    assert body["text"] == "<b>hi</b>" and body["reply_markup"] == keyboard
+
+
+def test_telegram_html_too_long_is_not_sent():
+    def send(http):
+        return TelegramClient(http, OPS_TOKEN).send_html("42", "x" * 100_000)
+
+    assert run(send) is False
