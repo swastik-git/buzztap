@@ -51,6 +51,7 @@ class Settings(BaseSettings):
 
     # Sources and scoring
     SOURCES_FILE: Path = Path("config/sources.yaml")
+    ASSETS_DIR: Path = Path("assets")
     TRENDS_GEOS: str = "US,IN"
     COLLECT_CRON_MINUTE: int = Field(5, ge=0, le=59)
     FETCH_SPACING_SEC: float = Field(7, ge=0, le=120)
@@ -192,6 +193,11 @@ class Settings(BaseSettings):
         """Start and end of the no-digest window, local time."""
         start, end = self.QUIET_HOURS.split("-")
         return time.fromisoformat(start), time.fromisoformat(end)
+
+    @property
+    def cards_dir(self) -> Path:
+        """Where image cards are written, next to the database."""
+        return self.DB_PATH.parent / "cards"
 
     @property
     def alive_file(self) -> Path:

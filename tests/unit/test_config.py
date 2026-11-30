@@ -41,7 +41,7 @@ def test_example_env_file_lists_every_setting():
     lines = (ROOT / ".env.example").read_text(encoding="utf-8").splitlines()
     listed = {line.split("=")[0] for line in lines if "=" in line and not line.startswith("#")}
     # Paths come from Compose or defaults; the user agent rarely changes.
-    optional = {"DB_PATH", "SOURCES_FILE", "USER_AGENT"}
+    optional = {"DB_PATH", "SOURCES_FILE", "ASSETS_DIR", "USER_AGENT"}
     assert set(Settings.model_fields) - optional == listed
 
 

@@ -8,3 +8,4 @@ Data passed between layers. Nothing here does I/O or imports another layer.
 | `news.py` | Stored news, statuses, feed state and daily counts |
 | `evaluation.py` | AI candidates, verdicts and digest entries |
 | `control.py` | Owner switches and statistics |
+| `drafting.py` | Draft sources, post text and drafts |
