@@ -3,6 +3,7 @@
 import html
 import logging
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -14,10 +15,19 @@ TELEGRAM_API = "https://api.telegram.org"
 MAX_MESSAGE_CHARS = 3500
 # Telegram counts text after parsing the HTML; links inside href do not count.
 MAX_HTML_CHARS = 9000
+MAX_CAPTION_CHARS = 1024
 
 
 class TelegramError(RuntimeError):
     """Telegram rejected a call or answered with something unexpected."""
+
+
+class _Sent(BaseModel):
+    message_id: int
+
+
+class _SendReply(BaseModel):
+    result: _Sent
 
 
 class _Bot(BaseModel):
@@ -99,6 +109,41 @@ class TelegramClient:
         if keyboard:
             payload["reply_markup"] = dict(keyboard)
         return await self._post_message(chat_id, payload)
+
+    async def send_photo(self, chat_id: str, photo: Path, caption: str = "") -> bool:
+        """Upload an image with a plain-text caption. Never raises."""
+        if not self._base or not chat_id:
+            log.warning("photo not sent: Telegram is not configured")
+            return False
+        data = {"chat_id": chat_id, "caption": caption[:MAX_CAPTION_CHARS]}
+        try:
+            with photo.open("rb") as handle:
+                files = {"photo": (photo.name, handle.read(), "image/jpeg")}
+            response = await self._http.post(f"{self._base}/sendPhoto", data=data, files=files)
+        except (httpx.HTTPError, OSError) as exc:
+            log.warning("photo failed: %s", type(exc).__name__)
+            return False
+        if response.status_code != httpx.codes.OK:
+            log.warning("photo rejected", extra={"http_status": response.status_code})
+            return False
+        return True
+
+    async def send_prompt(self, chat_id: str, text: str) -> int | None:
+        """Send plain text that asks for a reply.
+
+        Returns:
+            The message id to match the reply against, or None if it was not sent.
+        """
+        if not self._base or not chat_id:
+            return None
+        payload = {"chat_id": chat_id, "text": text, "reply_markup": {"force_reply": True}}
+        try:
+            response = await self._http.post(f"{self._base}/sendMessage", json=payload)
+            response.raise_for_status()
+            return _SendReply.model_validate_json(response.content).result.message_id
+        except (httpx.HTTPError, ValidationError) as exc:
+            log.warning("prompt failed: %s", type(exc).__name__)
+            return None
 
     async def bot_username(self) -> str:
         """Return the bot's @username without the `@`.

@@ -207,3 +207,35 @@ def test_telegram_html_too_long_is_not_sent():
         return TelegramClient(http, OPS_TOKEN).send_html("42", "x" * 100_000)
 
     assert run(send) is False
+
+
+def test_telegram_photo_and_prompt(tmp_path):
+    card = tmp_path / "c.jpg"
+    card.write_bytes(b"jpeg")
+    with respx.mock() as router:
+        photo = router.post(f"{BOT}/sendPhoto").mock(
+            side_effect=[httpx.Response(200), httpx.Response(400), httpx.ConnectError("x")]
+        )
+        router.post(f"{BOT}/sendMessage").mock(
+            side_effect=[
+                httpx.Response(200, json={"ok": True, "result": {"message_id": 9}}),
+                httpx.Response(500),
+            ]
+        )
+
+        def send(path):
+            return run(lambda http: TelegramClient(http, OPS_TOKEN).send_photo("42", path, "c"))
+
+        assert [send(card), send(card), send(card)] == [True, False, False]
+        assert send(tmp_path / "missing.jpg") is False
+        assert photo.call_count == 3
+
+        def prompt():
+            return run(lambda http: TelegramClient(http, OPS_TOKEN).send_prompt("42", "?"))
+
+        assert (prompt(), prompt()) == (9, None)
+
+
+def test_unconfigured_telegram_has_no_photo_or_prompt(tmp_path):
+    assert run(lambda http: TelegramClient(http, "").send_photo("42", tmp_path)) is False
+    assert run(lambda http: TelegramClient(http, "").send_prompt("42", "?")) is None
