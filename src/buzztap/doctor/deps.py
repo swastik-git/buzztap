@@ -24,16 +24,7 @@ class Options:
 
 def make_ftp_probe(settings: Settings) -> FtpsProbe:
     """Build the FTPS probe from settings."""
-    return FtpsProbe(
-        FtpTarget(
-            host=settings.HOSTINGER_FTP_HOST,
-            port=settings.HOSTINGER_FTP_PORT,
-            user=settings.HOSTINGER_FTP_USER,
-            password=settings.HOSTINGER_FTP_PASS.get_secret_value(),
-            directory=settings.HOSTINGER_FTP_DIR,
-            timeout=settings.HTTP_TIMEOUT_SEC,
-        )
-    )
+    return FtpsProbe(FtpTarget.from_settings(settings))
 
 
 @dataclass(frozen=True)

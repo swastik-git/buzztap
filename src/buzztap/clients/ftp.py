@@ -6,6 +6,8 @@ import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from buzztap.config import Settings
+
 
 @dataclass(frozen=True)
 class FtpTarget:
@@ -17,6 +19,18 @@ class FtpTarget:
     password: str
     directory: str
     timeout: float
+
+    @classmethod
+    def from_settings(cls, settings: Settings) -> "FtpTarget":
+        """Where and how to log in to the media folder."""
+        return cls(
+            host=settings.HOSTINGER_FTP_HOST,
+            port=settings.HOSTINGER_FTP_PORT,
+            user=settings.HOSTINGER_FTP_USER,
+            password=settings.HOSTINGER_FTP_PASS.get_secret_value(),
+            directory=settings.HOSTINGER_FTP_DIR,
+            timeout=settings.HTTP_TIMEOUT_SEC,
+        )
 
 
 FtpFactory = Callable[..., ftplib.FTP_TLS]
