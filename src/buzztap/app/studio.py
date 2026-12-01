@@ -19,12 +19,14 @@ from buzztap.storage.control import SqliteControlStore
 from buzztap.storage.digests import SqliteDigestStore
 from buzztap.storage.drafts import SqliteDraftStore
 from buzztap.storage.feed_stats import SqliteFeedStatsStore
-from buzztap.telegram_bot.bot import BotApp, build_bot
+from buzztap.storage.visitors import SqliteVisitorStore
+from buzztap.telegram_bot.bot import BotApp, MessageHandlers, build_bot
 from buzztap.telegram_bot.callbacks import Callbacks
 from buzztap.telegram_bot.commands import CommandDeps, Commands
 from buzztap.telegram_bot.draft_flow import DraftFlow, FlowDeps
 from buzztap.telegram_bot.preview import mode_note
 from buzztap.telegram_bot.publish_flow import PublishFlow
+from buzztap.telegram_bot.visitors import VisitorWatch
 
 log = logging.getLogger(__name__)
 
@@ -91,4 +93,13 @@ def build_news_bot(
     )
     publishing = PublishFlow(publisher, sender, chat)
     callbacks = Callbacks(SqliteDigestStore(database), flow, publishing)
-    return build_bot(token, int(chat), Commands(deps), callbacks, flow.apply_edit)
+    handlers = _message_handlers(parts, chat, flow)
+    return build_bot(token, int(chat), Commands(deps), callbacks, handlers)
+
+
+def _message_handlers(parts: Parts, chat: str, flow: DraftFlow) -> MessageHandlers:
+    """The owner's replies edit drafts; anyone else is reported through the Ops bot."""
+    token = parts.settings.TG_OPS_BOT_TOKEN.get_secret_value()
+    store = SqliteVisitorStore(parts.database)
+    visitors = VisitorWatch(store, TelegramClient(parts.http, token), chat)
+    return MessageHandlers(reply=flow.apply_edit, visitor=visitors.seen)

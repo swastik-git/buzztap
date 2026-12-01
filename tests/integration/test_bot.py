@@ -8,7 +8,7 @@ import httpx
 import respx
 from telegram import Update
 
-from buzztap.telegram_bot.bot import build_bot, start_bot, stop_bot
+from buzztap.telegram_bot.bot import MessageHandlers, build_bot, start_bot, stop_bot
 from buzztap.telegram_bot.callbacks import Reaction
 from tests.factories import NEWS_TOKEN
 
@@ -93,15 +93,20 @@ def form(request) -> dict:
     return {k: v[0] for k, v in parse_qs(body).items()}
 
 
-def deliver(router, *updates, replies=None):
+def deliver(router, *updates, replies=None, visitors=None):
     commands, callbacks = FakeCommands(), FakeCallbacks()
 
     async def on_reply(message_id, text):
         if replies is not None:
             replies.append((message_id, text))
 
+    async def on_visitor(user_id, name, username):
+        if visitors is not None:
+            visitors.append((user_id, name, username))
+
     async def go():
-        app = build_bot(NEWS_TOKEN, OWNER, commands, callbacks, on_reply)
+        handlers = MessageHandlers(on_reply, on_visitor)
+        app = build_bot(NEWS_TOKEN, OWNER, commands, callbacks, handlers)
         await start_bot(app)
         for update in updates:
             await app.process_update(Update.de_json(update, app.bot))
@@ -126,6 +131,21 @@ def test_other_chats_are_ignored():
         commands, callbacks = deliver(router, command(7, "/status"), tap(7, "up:1"))
         assert router["send"].call_count == 0 and router["answer"].call_count == 0
     assert commands.calls == [] and callbacks.data == []
+
+
+def test_other_people_are_reported_but_never_answered():
+    visitors: list = []
+    with respx.mock(assert_all_called=False) as router:
+        mock_api(router)
+        commands, _ = deliver(
+            router,
+            command(7, "/start"),
+            reply(8, "hello", 55),
+            command(OWNER, "/status"),
+            visitors=visitors,
+        )
+        assert router["send"].call_count == 1  # only the owner's command
+    assert [v[0] for v in visitors] == [7, 8] and commands.calls == [("status", [])]
 
 
 def test_owner_button_taps_are_answered():
@@ -156,7 +176,8 @@ def test_owner_replies_reach_the_editor():
 
 def test_stop_is_safe_when_never_started():
     async def go():
-        app = build_bot(NEWS_TOKEN, OWNER, FakeCommands(), FakeCallbacks(), None)
+        handlers = MessageHandlers(None, None)
+        app = build_bot(NEWS_TOKEN, OWNER, FakeCommands(), FakeCallbacks(), handlers)
         await stop_bot(app)
 
     asyncio.run(go())
