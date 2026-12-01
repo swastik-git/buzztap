@@ -14,4 +14,5 @@ SQLite (WAL mode). Other layers depend on small interfaces, not on these classes
 | `drafts.py` | Drafts and pending edits |
 | `posts.py` | Posts and the publishing lock |
 | `maintenance.py` | Upkeep queries and the database backup |
+| `visitors.py` | People who messaged the News bot |
 | `migrations/` | Never edit an applied file; add the next number |

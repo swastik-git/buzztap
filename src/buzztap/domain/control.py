@@ -28,3 +28,12 @@ class PeriodStats:
         """Share of votes that were thumbs up, or None before the first vote."""
         votes = self.liked + self.disliked
         return round(self.liked * 100 / votes) if votes else None
+
+
+@dataclass(frozen=True)
+class Visitor:
+    """Someone other than the owner who messaged the News bot."""
+
+    user_id: int
+    name: str
+    username: str = ""
