@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-01
+
+### Added
+
+- The Ops bot reports each new person who messages the News bot, with the total so far.
+- Migration `007_visitors.sql`.
+
 ## [0.8.0] - 2026-11-30
 
 ### Added

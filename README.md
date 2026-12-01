@@ -68,6 +68,9 @@ expires old items at `:40`, and evaluates and sends a digest every `EVAL_EVERY_H
 Bot commands: `/top /status /stats /feeds /reload /pause /resume /quiet on|off /help`.
 Run only one copy of the app per bot.
 
+Anyone else who messages the News bot gets no reply; the Ops bot tells you once per
+person, with the total so far.
+
 **Drafts:** ✍️ writes the X text and Instagram caption (hook, summary, key points, why it
 matters, a question and the source) and draws a 1080x1350 card. Google News gives only a
 headline, so the article is looked up in the publisher's own feed or sitemap; if it cannot

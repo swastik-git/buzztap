@@ -69,6 +69,7 @@ where concrete implementations are chosen.
 | A found page is used only if its title matches the headline | The wrong article would put wrong facts in a post |
 | The caption layout is assembled in code from named fields | Every post has the same structure, whichever model writes it |
 | Direct feed posts are kept only if dated within 72 hours | Those feeds list years of posts |
+| Visitors are stored with only their id, name and username, and get no reply | The owner asked to be told; the bot stays private |
 
 ## Open points
 
