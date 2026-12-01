@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Protocol
 
-from buzztap.domain.control import Controls, PeriodStats
+from buzztap.domain.control import Controls, PeriodStats, Visitor
 from buzztap.domain.evaluation import DigestEntry
 from buzztap.domain.news import FeedStats
 
@@ -73,4 +73,20 @@ class Reloader(Protocol):
 
     def reload(self) -> tuple[bool, str]:
         """Return whether it worked and a message."""
+        ...
+
+
+class VisitorStore(Protocol):
+    """People who messaged the bot."""
+
+    def needs_notice(self, visitor: Visitor) -> bool:
+        """Remember them; True until the owner has been told."""
+        ...
+
+    def mark_notified(self, user_id: int) -> None:
+        """The owner has been told."""
+        ...
+
+    def total(self) -> int:
+        """Different people so far."""
         ...
